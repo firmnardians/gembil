@@ -25,6 +25,15 @@ import Testing
         #expect(Mascot.blink.image.representations.count == 1)
     }
 
+    @Test func menuBarImagesAreCentered() throws {
+        for mascot in [Mascot.full, .open, .asleep] {
+            for case let image as NSBitmapImageRep in mascot.menuBarImage.representations where image.pixelsWide == 44 {
+                let rows = (0..<44).filter { y in (0..<44).contains { x in (image.colorAt(x: x, y: y)?.alphaComponent ?? 0) > 0.5 } }
+                #expect(abs(Double(try #require(rows.first) + rows.last! + 1) / 2 - 22) <= 0.5)
+            }
+        }
+    }
+
     @Test func theMascotShowsWhatTheBarDoes() {
         #expect(Mascot(isCompact: false, isRevealed: false) == .asleep)
         #expect(Mascot(isCompact: true, isRevealed: false) == .full)
@@ -74,7 +83,7 @@ import Testing
         #expect(try key(kVK_ANSI_M, "m", .shift) == nil)
         #expect(try key(kVK_ANSI_M, "m", [.control, .option])?.label == "⌃⌥M")
         #expect(try key(kVK_ANSI_M, "m", [.control, .option])?.modifiers == UInt32(controlKey | optionKey))
-        #expect(try key(kVK_Space, " ", .command)?.label == "⌘Spasi")
+        #expect(try key(kVK_Space, " ", .command)?.label == "⌘Space")
         #expect(try key(kVK_F5, "", [])?.label == "F5")
     }
 
@@ -102,12 +111,12 @@ import Testing
         let model = makeModel()
         model.configuration.update(model.configuration.currentModeID) { $0.visibleApps = ["app.bonbil.mac"] }
         let second = model.configuration.addMode()
-        model.configuration.update(second) { $0.name = "Presentasi"; $0.shortcut = Shortcut(keyCode: 35, modifiers: 6144, label: "⌃⌥P") }
+        model.configuration.update(second) { $0.name = "Presenting"; $0.shortcut = Shortcut(keyCode: 35, modifiers: 6144, label: "⌃⌥P") }
         model.configuration.toggleShortcut = Shortcut(keyCode: 46, modifiers: 6144, label: "⌃⌥M")
-        model.configuration.separators = Separator.Kind.allCases.map { Separator(kind: $0, text: "Kerja") }
+        model.configuration.separators = Separator.Kind.allCases.map { Separator(kind: $0, text: "Work") }
         model.configuration.color.isOn = true
         model.configuration.color.isGradient = true
-        let about = [("Tentang-siap", Updates(phase: .ready(version: "0.5.0"), isAvailable: true)), ("Tentang-gagal", Updates(phase: .failed(whileInstalling: false), isAvailable: true))]
+        let about = [("About-ready", Updates(phase: .ready(version: "0.5.0"), isAvailable: true)), ("About-failed", Updates(phase: .failed(whileInstalling: false), isAvailable: true))]
         for page in SettingsWindow.pages(model) + about.map({ ($0.0, "", AnyView(AboutPage(updates: $0.1))) }) {
             for appearance in [NSAppearance.Name.aqua, .darkAqua] {
                 let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: -3000, y: 0), size: SettingsWindow.size), styleMask: [.titled], backing: .buffered, defer: false)

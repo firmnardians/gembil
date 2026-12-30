@@ -11,11 +11,11 @@ final class SettingsWindow {
     init(model: AppModel) { self.model = model }
 
     static func pages(_ model: AppModel) -> [(title: String, symbol: String, view: AnyView)] {
-        [("Ringkas", "menubar.rectangle", AnyView(CompactPage(model: model, hider: model.hider, loginItem: model.loginItem))),
-         ("Mode", "square.stack", AnyView(ModesPage(model: model))),
-         ("Pemisah", "distribute.horizontal.center", AnyView(SeparatorsPage(model: model))),
-         ("Warna", "paintpalette", AnyView(ColorPage(model: model))),
-         ("Tentang", "info.circle", AnyView(AboutPage(updates: model.updates)))]
+        [("Compact", "menubar.rectangle", AnyView(CompactPage(model: model, hider: model.hider, loginItem: model.loginItem))),
+         ("Modes", "square.stack", AnyView(ModesPage(model: model))),
+         ("Separators", "distribute.horizontal.center", AnyView(SeparatorsPage(model: model))),
+         ("Color", "paintpalette", AnyView(ColorPage(model: model))),
+         ("About", "info.circle", AnyView(AboutPage(updates: model.updates)))]
     }
 
     func show(page title: String? = nil) {

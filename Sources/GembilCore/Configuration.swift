@@ -13,7 +13,7 @@ public struct Configuration: Codable, Equatable {
     public var separators: [Separator] = []
     public var color = BarColor()
 
-    public init(modes: [Mode] = [Mode(name: "Utama")]) {
+    public init(modes: [Mode] = [Mode(name: "Main")]) {
         self.modes = modes
         currentModeID = modes[0].id
     }
@@ -23,7 +23,7 @@ public struct Configuration: Codable, Equatable {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         func read<T: Decodable>(_ key: CodingKeys, _ fallback: T) -> T { (try? values.decodeIfPresent(T.self, forKey: key)) ?? fallback }
         let saved: [Mode] = read(.modes, [])
-        self.init(modes: saved.isEmpty ? [Mode(name: "Utama")] : saved)
+        self.init(modes: saved.isEmpty ? [Mode(name: "Main")] : saved)
         isCompact = read(.isCompact, isCompact)
         let current = read(.currentModeID, currentModeID)
         if modes.contains(where: { $0.id == current }) { currentModeID = current }
@@ -57,7 +57,7 @@ public struct Configuration: Codable, Equatable {
 
     /// What already uses this shortcut, apart from `target`.
     public func owner(of shortcut: Shortcut, except target: ShortcutTarget) -> String? {
-        if target != .toggle, let toggleShortcut, toggleShortcut.isSameKeys(as: shortcut) { return "Tampilkan ikon" }
+        if target != .toggle, let toggleShortcut, toggleShortcut.isSameKeys(as: shortcut) { return "Show hidden icons" }
         return modes.first { target != .mode($0.id) && $0.shortcut?.isSameKeys(as: shortcut) == true }?.name
     }
 }
@@ -111,7 +111,7 @@ public struct Separator: Codable, Equatable, Identifiable {
     }
 }
 
-/// The colour behind the menu bar icons.
+/// The color behind the menu bar icons.
 public struct BarColor: Codable, Equatable {
     public struct RGB: Codable, Equatable {
         public var red, green, blue: Double

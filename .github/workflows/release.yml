@@ -21,7 +21,7 @@ jobs:
           plutil -extract SUPublicEDKey raw Resources/Info.plist >/dev/null || { echo "Info.plist has no SUPublicEDKey, so people could not get the next update"; exit 1; }
           awk -v v="## $version" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md has no entry for $version"; exit 1; }
-          printf '\n**Baru di sini?** Unduh `Gembil.dmg` di bawah, lalu ikuti [cara memasangnya](https://github.com/%s#memasang).\n' "$GITHUB_REPOSITORY" >> notes.md
+          printf '\n**New here?** Download `Gembil.dmg` below and follow the [install steps](https://github.com/%s#install).\n' "$GITHUB_REPOSITORY" >> notes.md
       - run: swift test
       - run: ./scripts/package.sh
       - name: Sign the update

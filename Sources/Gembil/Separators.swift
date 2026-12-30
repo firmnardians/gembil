@@ -24,7 +24,7 @@ final class SeparatorItems {
     private func make(_ id: UUID) -> NSStatusItem {
         let item = NSStatusBar.system.statusItem(withLength: 10)
         item.autosaveName = "Separator-\(id.uuidString)"
-        item.button?.setAccessibilityLabel("Pemisah Gembil")
+        item.button?.setAccessibilityLabel("Gembil separator")
         return item
     }
 

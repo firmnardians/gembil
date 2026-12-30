@@ -22,8 +22,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .combineLatest(model.updates.$phase.map(\.isReady).removeDuplicates())
             .sink { [weak item] mascot, hasUpdate in
                 item?.button?.image = hasUpdate ? mascot.menuBarImageWithDot : mascot.menuBarImage
-                let state = mascot == .open ? "Gembil, ikon tersembunyi sedang tampil" : mascot == .full ? "Gembil, menu bar ringkas" : "Gembil, semua ikon tampil"
-                item?.button?.setAccessibilityLabel(hasUpdate ? state + ", versi baru siap dipasang" : state)
+                let state = mascot == .open ? "Gembil, hidden icons are showing" : mascot == .full ? "Gembil, the menu bar is compact" : "Gembil, all icons are showing"
+                item?.button?.setAccessibilityLabel(hasUpdate ? state + ", a new version is ready to install" : state)
             }
         log("started, private API available=\(MBPIsAvailable()), path=\(Bundle.main.bundlePath)")
         model.start()
@@ -59,12 +59,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func showMenu() {
         let menu = NSMenu()
         if case .ready(let version) = model.updates.phase {
-            menu.addItem(withTitle: "Pasang Gembil \(version)", action: #selector(installUpdate), keyEquivalent: "")
+            menu.addItem(withTitle: "Install Gembil \(version)", action: #selector(installUpdate), keyEquivalent: "")
             menu.addItem(.separator())
         }
-        let compact = menu.addItem(withTitle: "Ringkas menu bar", action: #selector(switchCompact), keyEquivalent: "")
+        let compact = menu.addItem(withTitle: "Compact Menu Bar", action: #selector(switchCompact), keyEquivalent: "")
         compact.state = model.configuration.isCompact ? .on : .off
-        menu.addItem(.sectionHeader(title: "Mode"))
+        menu.addItem(.sectionHeader(title: "Modes"))
         for mode in model.configuration.modes {
             let item = menu.addItem(withTitle: mode.name, action: #selector(chooseMode), keyEquivalent: "")
             item.representedObject = mode.id
@@ -72,9 +72,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             if let shortcut = mode.shortcut { item.badge = NSMenuItemBadge(string: shortcut.label) }
         }
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Pengaturan…", action: #selector(showSettings), keyEquivalent: "")
-        if model.updates.isAvailable { menu.addItem(withTitle: "Periksa pembaruan…", action: #selector(checkForUpdates), keyEquivalent: "") }
-        menu.addItem(withTitle: "Keluar dari Gembil", action: #selector(quit), keyEquivalent: "")
+        menu.addItem(withTitle: "Settings…", action: #selector(showSettings), keyEquivalent: "")
+        if model.updates.isAvailable { menu.addItem(withTitle: "Check for Updates…", action: #selector(checkForUpdates), keyEquivalent: "") }
+        menu.addItem(withTitle: "Quit Gembil", action: #selector(quit), keyEquivalent: "")
         menu.items.forEach { $0.target = self }
         // Set only for this click, because a menu that stays would also take the left click.
         statusItem?.menu = menu
@@ -86,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func showSettings() { settings.show() }
     @objc private func installUpdate() { model.updates.install() }
     @objc private func checkForUpdates() {
-        settings.show(page: "Tentang")
+        settings.show(page: "About")
         model.updates.check()
     }
     @objc private func quit() { NSApp.terminate(nil) }

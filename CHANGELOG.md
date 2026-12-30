@@ -1,13 +1,13 @@
-# Riwayat perubahan
+# Changelog
 
 ## 0.4.0
 
-Rilis pertama Gembil.
+The first release of Gembil.
 
-- Ringkas menu bar tanpa izin apa pun: hanya ikon pilihan yang tampil, klik Gembil untuk melihat sisanya
-- Beberapa mode dengan pintasan keyboard masing-masing
-- Pemisah berupa garis, titik, jarak, atau label
-- Warna atau gradasi di belakang menu bar
-- Maskot hamster yang menunjukkan keadaan menu bar
-- Buka otomatis saat Mac menyala
-- Pembaruan diunduh sendiri dan dipasang setelah Anda klik
+- Compact the menu bar without any permission: only the icons you choose stay visible, and a click on Gembil shows the rest
+- Several modes, each with its own keyboard shortcut
+- Separators: a line, dot, space or label
+- A color or gradient behind the menu bar
+- A hamster that shows what the menu bar is doing
+- Open at login
+- Updates download by themselves and install when you click

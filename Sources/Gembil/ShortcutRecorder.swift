@@ -11,11 +11,11 @@ struct ShortcutRecorder: View {
     var body: some View {
         LabeledContent {
             HStack(spacing: 6) {
-                Button(monitor != nil ? "Tekan tombolnya…" : model.shortcut(for: target)?.label ?? "Rekam pintasan") {
+                Button(monitor != nil ? "Press the keys…" : model.shortcut(for: target)?.label ?? "Record shortcut") {
                     monitor == nil ? start() : stop()
                 }
                 if monitor == nil, model.shortcut(for: target) != nil {
-                    Button("Hapus pintasan", systemImage: "xmark.circle.fill") {
+                    Button("Remove shortcut", systemImage: "xmark.circle.fill") {
                         problem = nil
                         model.setShortcut(nil, for: target)
                     }
@@ -23,11 +23,11 @@ struct ShortcutRecorder: View {
                 }
             }
         } label: {
-            Text("Pintasan keyboard")
+            Text("Keyboard shortcut")
             if let problem {
                 Text(problem).foregroundStyle(.red)
             } else if model.refusedShortcuts.contains(target) {
-                Text("macOS menolak pintasan ini. Coba tombol lain.").foregroundStyle(.red)
+                Text("macOS refused this shortcut. Try other keys.").foregroundStyle(.red)
             }
         }
         .onDisappear(perform: stop)
@@ -45,11 +45,11 @@ struct ShortcutRecorder: View {
 
     private func record(_ event: NSEvent) {
         guard let shortcut = Shortcut(event) else {
-            problem = "Sertakan ⌘, ⌃, atau ⌥."
+            problem = "Include ⌘, ⌃ or ⌥."
             return
         }
         if let owner = model.configuration.owner(of: shortcut, except: target) {
-            problem = "\(shortcut.label) sudah dipakai untuk \(owner)."
+            problem = "\(shortcut.label) is already used for “\(owner)”."
             return
         }
         model.setShortcut(shortcut, for: target)

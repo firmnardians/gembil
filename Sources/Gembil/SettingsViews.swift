@@ -12,11 +12,11 @@ struct CompactPage: View {
         Form {
             Section {
                 Toggle(isOn: $model.configuration.isCompact) {
-                    Text("Ringkas menu bar")
-                    Text("Hanya ikon pilihan Anda yang tampil. Klik Gembil untuk melihat sisanya.")
+                    Text("Compact menu bar")
+                    Text("Only the icons you choose stay visible. Click Gembil to see the rest.")
                 }
                 if hider.isRefused {
-                    Label("Versi macOS ini menolak menyembunyikan ikon, jadi semua ikon tetap tampil.", systemImage: "exclamationmark.triangle.fill")
+                    Label("This version of macOS refuses to hide icons, so all of them stay visible.", systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.red)
                 }
                 Picker("Mode", selection: $model.configuration.currentModeID) {
@@ -25,24 +25,24 @@ struct CompactPage: View {
             } header: {
                 MascotView(mascot: mascot).frame(maxWidth: .infinity)
             } footer: {
-                Text("Selama menu bar diringkas, macOS juga menyembunyikan beberapa ikonnya sendiri, seperti Focus dan Now Playing, dan jam mungkin tidak bisa diklik.")
+                Text("While the menu bar is compact, macOS also hides some of its own icons, such as Focus and Now Playing, and the clock may not respond to clicks.")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Section("Menampilkan ikon tersembunyi") {
-                Picker("Ringkas lagi", selection: $model.configuration.revealSeconds) {
-                    ForEach([5.0, 8, 15, 30], id: \.self) { Text("Setelah \(Int($0)) detik").tag($0) }
-                    Text("Saat Gembil diklik lagi").tag(0.0)
+            Section("Showing hidden icons") {
+                Picker("Hide them again", selection: $model.configuration.revealSeconds) {
+                    ForEach([5.0, 8, 15, 30], id: \.self) { Text("After \(Int($0)) seconds").tag($0) }
+                    Text("When I click Gembil again").tag(0.0)
                 }
                 ShortcutRecorder(model: model, target: .toggle)
             }
             Section {
                 Toggle(isOn: Binding(get: { loginItem.isOn }, set: { loginItem.set($0) })) {
-                    Text("Buka otomatis saat Mac menyala")
-                    if loginItem.hasFailed { Text("macOS menolak. Pastikan Gembil ada di folder Applications.").foregroundStyle(.red) }
+                    Text("Open at login")
+                    if loginItem.hasFailed { Text("macOS refused. Make sure Gembil is in the Applications folder.").foregroundStyle(.red) }
                 }
                 if loginItem.needsApproval {
-                    LabeledContent("Izinkan Gembil di System Settings dulu.") {
-                        Button("Buka System Settings") { loginItem.openSystemSettings() }
+                    LabeledContent("Allow Gembil in System Settings first.") {
+                        Button("Open System Settings") { loginItem.openSystemSettings() }
                     }
                 }
             }
@@ -65,10 +65,10 @@ struct ModesPage: View {
                 List(selection: Binding(get: { mode.id }, set: { selection = $0 })) {
                     ForEach(model.configuration.modes) { item in
                         HStack {
-                            Text(item.name.isEmpty ? "Tanpa nama" : item.name)
+                            Text(item.name.isEmpty ? "Untitled" : item.name)
                             Spacer()
                             if model.configuration.isCompact, item.id == model.configuration.currentModeID {
-                                Image(systemName: "checkmark").foregroundStyle(.secondary).accessibilityLabel("Sedang dipakai")
+                                Image(systemName: "checkmark").foregroundStyle(.secondary).accessibilityLabel("In use")
                             }
                         }
                         .tag(item.id)
@@ -77,8 +77,8 @@ struct ModesPage: View {
                 .scrollContentBackground(.hidden)
                 Divider()
                 HStack {
-                    Button("Tambah mode", systemImage: "plus") { selection = model.configuration.addMode() }
-                    Button("Hapus mode", systemImage: "minus") {
+                    Button("Add mode", systemImage: "plus") { selection = model.configuration.addMode() }
+                    Button("Remove mode", systemImage: "minus") {
                         model.configuration.removeMode(mode.id)
                         selection = nil
                     }
@@ -91,10 +91,10 @@ struct ModesPage: View {
             Divider()
             Form {
                 Section {
-                    TextField("Nama", text: Binding(get: { mode.name }, set: { name in model.configuration.update(mode.id) { $0.name = name } }))
+                    TextField("Name", text: Binding(get: { mode.name }, set: { name in model.configuration.update(mode.id) { $0.name = name } }))
                     ShortcutRecorder(model: model, target: .mode(mode.id))
                     if mode.id != model.configuration.currentModeID || !model.configuration.isCompact {
-                        Button("Pakai mode ini") { model.choose(mode.id) }
+                        Button("Use This Mode") { model.choose(mode.id) }
                     }
                 }
                 Section {
@@ -111,7 +111,7 @@ struct ModesPage: View {
                                 VStack(alignment: .leading) {
                                     Text(app.name)
                                     if app.isOutsideApplications {
-                                        Text("Di luar folder Applications, jadi selalu ikut tersembunyi").font(.caption).foregroundStyle(.secondary)
+                                        Text("Outside the Applications folder, so it is always hidden").font(.caption).foregroundStyle(.secondary)
                                     }
                                 }
                             }
@@ -119,9 +119,9 @@ struct ModesPage: View {
                         .disabled(app.isOutsideApplications)
                     }
                 } header: {
-                    Text("Selalu tampil")
+                    Text("Always visible")
                 } footer: {
-                    Text("Gembil tidak bisa tahu aplikasi mana yang punya ikon di menu bar, jadi semua aplikasi yang berjalan ada di sini.")
+                    Text("Gembil cannot tell which apps have a menu bar icon, so every running app is listed here.")
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
@@ -139,29 +139,29 @@ struct SeparatorsPage: View {
             Section {
                 ForEach($model.configuration.separators) { $separator in
                     HStack {
-                        Picker("Jenis", selection: $separator.kind) {
+                        Picker("Kind", selection: $separator.kind) {
                             ForEach(Separator.Kind.allCases, id: \.self) { Text($0.title).tag($0) }
                         }
                         .labelsHidden().fixedSize()
                         switch separator.kind {
-                        case .label: TextField("Teks", text: $separator.text, prompt: Text("Ketik nama kelompok, misalnya Kerja")).labelsHidden()
-                        case .space: Slider(value: $separator.width, in: 6...60) { Text("Lebar") }.labelsHidden()
+                        case .label: TextField("Text", text: $separator.text, prompt: Text("Type a group name, such as Work")).labelsHidden()
+                        case .space: Slider(value: $separator.width, in: 6...60) { Text("Width") }.labelsHidden()
                         case .line, .dot: Spacer()
                         }
-                        Button("Hapus pemisah", systemImage: "trash") {
+                        Button("Remove separator", systemImage: "trash") {
                             model.configuration.separators.removeAll { $0.id == separator.id }
                         }
                         .labelStyle(.iconOnly).buttonStyle(.borderless)
                     }
                 }
-                Menu("Tambah pemisah") {
+                Menu("Add Separator") {
                     ForEach(Separator.Kind.allCases, id: \.self) { kind in
                         Button(kind.title) { model.configuration.separators.append(Separator(kind: kind)) }
                     }
                 }
                 .fixedSize()
             } footer: {
-                Text("Pemisah baru muncul di menu bar. Tahan ⌘ lalu geser pemisah atau ikon apa pun untuk mengatur urutannya.")
+                Text("New separators appear in the menu bar. Hold ⌘ and drag a separator, or any icon, to change the order.")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -172,9 +172,9 @@ struct SeparatorsPage: View {
 extension Separator.Kind {
     var title: String {
         switch self {
-        case .line: "Garis"
-        case .dot: "Titik"
-        case .space: "Jarak"
+        case .line: "Line"
+        case .dot: "Dot"
+        case .space: "Space"
         case .label: "Label"
         }
     }
@@ -187,22 +187,22 @@ struct ColorPage: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Warnai menu bar", isOn: $model.configuration.color.isOn)
+                Toggle("Color the menu bar", isOn: $model.configuration.color.isOn)
                 RoundedRectangle(cornerRadius: 6)
                     .fill(LinearGradient(colors: [color.start, color.isGradient ? color.end : color.start].map { Color(nsColor: $0.nsColor) },
                                          startPoint: .leading, endPoint: .trailing))
                     .opacity(color.opacity).frame(height: 24).accessibilityHidden(true)
             }
             Section {
-                Picker("Gaya", selection: $model.configuration.color.isGradient) {
-                    Text("Satu warna").tag(false)
-                    Text("Gradasi").tag(true)
+                Picker("Style", selection: $model.configuration.color.isGradient) {
+                    Text("One color").tag(false)
+                    Text("Gradient").tag(true)
                 }
-                ColorPicker(color.isGradient ? "Warna kiri" : "Warna", selection: binding(\.start), supportsOpacity: false)
-                if color.isGradient { ColorPicker("Warna kanan", selection: binding(\.end), supportsOpacity: false) }
-                Slider(value: $model.configuration.color.opacity, in: 0.1...1) { Text("Kepekatan") }
+                ColorPicker(color.isGradient ? "Left color" : "Color", selection: binding(\.start), supportsOpacity: false)
+                if color.isGradient { ColorPicker("Right color", selection: binding(\.end), supportsOpacity: false) }
+                Slider(value: $model.configuration.color.opacity, in: 0.1...1) { Text("Strength") }
             } footer: {
-                Text("macOS memilih warna teks menu bar dari wallpaper. Kalau teksnya sulit dibaca, kurangi kepekatannya.")
+                Text("macOS picks the color of the menu bar text from your wallpaper. If the text is hard to read, lower the strength.")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .disabled(!color.isOn)

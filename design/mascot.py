@@ -96,7 +96,7 @@ if __name__ == "__main__":
         pages[f"mascot-{mood}"] = page("0 0 320 320", hamster(mood))
         if mood == "blink":
             continue  # only the settings window blinks
-        # The menu bar is small: no shadow, and the face fills the image.
-        pages[f"menubar-{mood}"] = page("14 38 292 292" if mood == "open" else "10 28 300 300", hamster(mood, in_menu_bar=True))
+        # The menu bar is small: no shadow, and the face fills the image, centered like the icons next to it.
+        pages[f"menubar-{mood}"] = page("14 12 292 292" if mood == "open" else "10 1 300 300", hamster(mood, in_menu_bar=True))
     for name, html in pages.items():
         open(f"{sys.argv[1]}/{name}.html", "w").write(html)

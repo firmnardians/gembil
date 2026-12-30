@@ -1,5 +1,5 @@
-# Keamanan
+# Security
 
-Jangan laporkan masalah keamanan lewat issue publik. Buka [tab Security](https://github.com/firmnardians/gembil/security) di repositori ini, lalu pilih **Report a vulnerability**. Jelaskan masalahnya, cara mengulanginya, serta versi Gembil dan macOS Anda.
+Please do not report security problems in a public issue. Open the [Security tab](https://github.com/firmnardians/gembil/security) of this repository and choose **Report a vulnerability**. Describe the problem, how to repeat it, and your versions of Gembil and macOS.
 
-Perbaikan hanya dibuat untuk rilis terbaru.
+Fixes are made for the latest release only.

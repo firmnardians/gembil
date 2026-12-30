@@ -28,7 +28,7 @@ private let running = [
         $0.visibleApps = ["a"]
         $0.shortcut = Shortcut(keyCode: 46, modifiers: 6144, label: "⌃⌥M")
     }
-    configuration.separators = [Separator(kind: .label, text: "Kerja")]
+    configuration.separators = [Separator(kind: .label, text: "Work")]
     configuration.color.isOn = true
     let copy = try JSONDecoder().decode(Configuration.self, from: JSONEncoder().encode(configuration))
     #expect(copy == configuration)
@@ -40,7 +40,7 @@ private let running = [
     #expect(configuration.isCompact)
     #expect(configuration.revealSeconds == 8)
     #expect(configuration.separators.isEmpty)
-    #expect(configuration.currentMode.name == "Utama")
+    #expect(configuration.currentMode.name == "Main")
 }
 
 @Test func thereIsAlwaysACurrentMode() {
@@ -59,9 +59,9 @@ private let running = [
     let shortcut = Shortcut(keyCode: 46, modifiers: 6144, label: "⌃⌥M")
     configuration.toggleShortcut = shortcut
     #expect(configuration.owner(of: shortcut, except: .toggle) == nil)
-    #expect(configuration.owner(of: shortcut, except: .mode(configuration.currentModeID)) == "Tampilkan ikon")
+    #expect(configuration.owner(of: shortcut, except: .mode(configuration.currentModeID)) == "Show hidden icons")
     configuration.toggleShortcut = nil
     configuration.update(configuration.currentModeID) { $0.shortcut = shortcut }
-    #expect(configuration.owner(of: shortcut, except: .toggle) == "Utama")
+    #expect(configuration.owner(of: shortcut, except: .toggle) == "Main")
     #expect(configuration.owner(of: shortcut, except: .mode(configuration.currentModeID)) == nil)
 }
