@@ -1,0 +1,47 @@
+name: Retry
+
+# GitHub cancels a job when it finds no free Mac within 15 minutes. This runs such a job again.
+# A run that failed for any other reason, such as a failing test, is left alone.
+on:
+  workflow_run:
+    workflows: [CI, Release]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+concurrency:
+  group: retry-${{ github.event.workflow_run.id }}
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Run again while GitHub has no free Mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+          CHECKS: repos/${{ github.repository }}/check-runs
+          MAX_ATTEMPTS: 6
+        run: |
+          while true; do
+            state=$(gh api "$RUN" --jq '"\(.status) \(.conclusion) \(.run_attempt)"') || state=""
+            read -r status conclusion attempt <<< "$state"
+            if [ "$status" != completed ]; then sleep 60; continue; fi
+            if [ "$conclusion" != failure ]; then echo "Attempt $attempt ended with $conclusion."; exit 0; fi
+
+            jobs=$(gh api "$RUN/attempts/$attempt/jobs" --jq '.jobs[] | select(.conclusion != "success" and .conclusion != "skipped") | .id')
+            [ -n "$jobs" ] || { echo "Attempt $attempt has no failed job."; exit 0; }
+            for job in $jobs; do
+              messages=$(gh api "$CHECKS/$job/annotations" --jq '.[].message')
+              grep -q "not acquired by Runner" <<< "$messages" || { echo "Attempt $attempt failed for another reason."; exit 0; }
+            done
+
+            [ "$attempt" -lt "$MAX_ATTEMPTS" ] || { echo "Still no free Mac after $attempt attempts."; exit 1; }
+            echo "No free Mac in attempt $attempt. Running it again."
+            gh api --method POST "$RUN/rerun-failed-jobs"
+            sleep 60
+          done
