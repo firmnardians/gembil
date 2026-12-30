@@ -40,6 +40,29 @@ import Testing
         #expect(Mascot(isCompact: true, isRevealed: true) == .open)
     }
 
+    @Test func activityIsNoticedOnlyWhenWanted() {
+        let watch = ActivityWatch()
+        watch.screen = { Activity.Screen(isWatched: true) }
+        watch.isSoundPlaying = { true }
+        var configuration = Configuration()
+        func isNoticed(compact: Bool, recording: Bool, sound: Bool, after seconds: Double) -> Bool {
+            configuration.isCompact = compact
+            configuration.showsAllWhileRecording = recording
+            configuration.showsAllWhilePlaying = sound
+            watch.update(configuration)
+            watch.look(at: Date() + seconds)
+            return watch.isGoingOn
+        }
+        #expect(!isNoticed(compact: false, recording: true, sound: true, after: 15))
+        #expect(isNoticed(compact: true, recording: true, sound: false, after: 15))
+        watch.dismiss()
+        watch.look(at: Date() + 16)
+        #expect(!watch.isGoingOn)
+        #expect(!isNoticed(compact: true, recording: false, sound: false, after: 15))
+        #expect(isNoticed(compact: true, recording: false, sound: true, after: 5))
+        #expect(!isNoticed(compact: false, recording: false, sound: true, after: 5))
+    }
+
     @Test func updatesNeedAnAppWithAKey() {
         let updates = Updates()
         updates.start()

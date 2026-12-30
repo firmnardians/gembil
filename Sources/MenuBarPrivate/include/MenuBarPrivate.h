@@ -13,4 +13,10 @@ void MBPActivate(NSArray<NSNumber *> *systemItems, NSArray<NSString *> *bundleID
 
 void MBPInvalidate(id assertion);
 
+/// True while something captures the screen, and for some seconds after. Needs no permission. False when macOS no longer tells.
+BOOL MBPIsScreenWatched(void);
+
+/// True while the Screenshot app (⇧⌘5) chooses, takes a screenshot or records.
+BOOL MBPIsScreenshotAppBusy(void);
+
 NS_ASSUME_NONNULL_END

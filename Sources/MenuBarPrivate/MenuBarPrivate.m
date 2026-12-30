@@ -1,6 +1,7 @@
 // How this API is called was learned from Hidden Bar (MIT, https://github.com/consolelabs/hidden).
 #import "MenuBarPrivate.h"
 #import <dlfcn.h>
+#import <libproc.h>
 
 @protocol MBPConfiguration
 - (instancetype)initWithAllowedSystemItems:(NSArray *)items allowedBundleIdentifiers:(NSArray *)bundleIDs;
@@ -53,4 +54,24 @@ void MBPActivate(NSArray<NSNumber *> *systemItems, NSArray<NSString *> *bundleID
 void MBPInvalidate(id assertion) {
     @try { [(id<MBPAssertion>)assertion invalidate]; }
     @catch (NSException *exception) { NSLog(@"Gembil: invalidate raised %@", exception.reason); }
+}
+
+BOOL MBPIsScreenshotAppBusy(void) {
+    pid_t pids[8192];
+    int count = proc_listallpids(pids, sizeof pids);
+    for (int i = 0; i < count; i++) {
+        char name[64] = "";
+        if (proc_name(pids[i], name, sizeof name) > 0 && strcmp(name, "screencapture") == 0) return YES;
+    }
+    return NO;
+}
+
+BOOL MBPIsScreenWatched(void) {
+    static bool (*isWatched)(void);
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        void *skyLight = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW);
+        if (skyLight) isWatched = dlsym(skyLight, "SLSIsScreenWatcherPresent");
+    });
+    return isWatched && isWatched();
 }

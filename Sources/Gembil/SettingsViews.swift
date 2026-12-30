@@ -6,7 +6,7 @@ struct CompactPage: View {
     @ObservedObject var hider: IconHider
     @ObservedObject var loginItem: LoginItem
 
-    private var mascot: Mascot { Mascot(isCompact: model.configuration.isCompact && !hider.isRefused, isRevealed: hider.isRevealed) }
+    private var mascot: Mascot { Mascot(isCompact: model.configuration.isCompact && !hider.isRefused && !hider.isPaused, isRevealed: hider.isRevealed) }
 
     var body: some View {
         Form {
@@ -25,7 +25,7 @@ struct CompactPage: View {
             } header: {
                 MascotView(mascot: mascot).frame(maxWidth: .infinity)
             } footer: {
-                Text("While the menu bar is compact, macOS also hides some of its own icons, such as Focus and Now Playing, and the clock may not respond to clicks.")
+                Text("While the menu bar is compact, macOS also hides some of its own icons, such as Focus, and the clock may not respond to clicks.")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             Section("Showing hidden icons") {
@@ -34,6 +34,15 @@ struct CompactPage: View {
                     Text("When I click Gembil again").tag(0.0)
                 }
                 ShortcutRecorder(model: model, target: .toggle)
+            }
+            Section {
+                Toggle("While the screen is recorded", isOn: $model.configuration.showsAllWhileRecording)
+                Toggle("While music or other sound plays", isOn: $model.configuration.showsAllWhilePlaying)
+            } header: {
+                Text("Showing all icons")
+            } footer: {
+                Text("macOS hides its recording and music controls while any icon is hidden. Click Gembil to hide the icons anyway.")
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             Section {
                 LoginToggle(loginItem: loginItem)

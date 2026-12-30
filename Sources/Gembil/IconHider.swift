@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import GembilCore
 import MenuBarPrivate
 
@@ -9,6 +10,9 @@ final class IconHider: ObservableObject {
     @Published private(set) var isRevealed = false
     /// Set when macOS refused to hide.
     @Published private(set) var isRefused = false
+
+    /// True while all icons show because of a recording or sound.
+    @Published private(set) var isPaused = false
 
     /// Keeps the hidden icons in sight while Gembil asks about one of them.
     var isHeld = false
@@ -21,7 +25,11 @@ final class IconHider: ObservableObject {
     private var revealTask: Task<Void, Never>?
     private var launches: NSKeyValueObservation?
 
+    let activity = ActivityWatch()
+    private var activities: AnyCancellable?
+
     init() {
+        activities = activity.$isGoingOn.dropFirst().sink { [weak self] in self?.pause($0) }
         // The list names running apps, so it is made again when an app starts or quits.
         launches = NSWorkspace.shared.observe(\.runningApplications) { [weak self] _, _ in
             Task { @MainActor in
@@ -33,6 +41,7 @@ final class IconHider: ObservableObject {
 
     func update(_ configuration: Configuration) {
         revealSeconds = configuration.revealSeconds
+        activity.update(configuration)
         let apps = configuration.currentMode.visibleApps
         guard configuration.isCompact != isCompact || apps != chosen else { return }
         isCompact = configuration.isCompact
@@ -51,6 +60,8 @@ final class IconHider: ObservableObject {
 
     func toggleReveal() {
         guard isCompact else { return }
+        // Everything shows already, so a click can only mean that the icons should go.
+        if isPaused { return activity.dismiss() }
         if isRevealed {
             endReveal()
         } else {
@@ -58,6 +69,13 @@ final class IconHider: ObservableObject {
             isRevealed = true
             if revealSeconds > 0 { revealTask = Task { await compactWhenIdle(before) } }
         }
+        Task { await apply() }
+    }
+
+    private func pause(_ isGoingOn: Bool) {
+        isPaused = isGoingOn
+        log(isGoingOn ? "recording or sound started" : "recording or sound is over")
+        endReveal()
         Task { await apply() }
     }
 
@@ -109,7 +127,7 @@ final class IconHider: ObservableObject {
     private func apply() async {
         request += 1
         let current = request
-        guard isCompact else { return release() }
+        guard isCompact, !isPaused else { return release() }
         let shown = Visibility.shown(Self.running, chosen: chosen, isRevealed: isRevealed)
         let system = NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier).filter { $0.hasPrefix("com.apple.") }
         let allowed = shown.union(system).union([Bundle.main.bundleIdentifier ?? ""])

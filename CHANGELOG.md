@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- Fixed: the macOS controls for a screen recording and for music stayed hidden until Gembil quit. All icons now show during a recording or while sound plays, and hide again afterwards. Click the hamster to hide them anyway, or turn this off in the settings
+
 ## 0.6.0
 
 - A welcome for new users: meet the hamster, choose the icons that stay, and pick a theme. Open it again from the About page

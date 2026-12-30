@@ -19,8 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.action = #selector(clicked)
         item.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         statusItem = item
-        changes = model.$configuration.map(\.isCompact).combineLatest(model.hider.$isRevealed, model.hider.$isRefused)
-            .map { isCompact, isRevealed, isRefused in Mascot(isCompact: isCompact && !isRefused, isRevealed: isRevealed) }
+        changes = model.$configuration.map(\.isCompact).combineLatest(model.hider.$isRevealed, model.hider.$isRefused, model.hider.$isPaused)
+            .map { isCompact, isRevealed, isRefused, isPaused in Mascot(isCompact: isCompact && !isRefused && !isPaused, isRevealed: isRevealed) }
             .removeDuplicates()
             .combineLatest(model.updates.$phase.map(\.isReady).removeDuplicates(), model.newApps.$waiting.map(\.first).removeDuplicates())
             .sink { [weak item] mascot, hasUpdate, newApp in
@@ -113,7 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func showNewApp() {
-        if !model.hider.isRevealed { model.toggle() }
+        if !model.hider.isRevealed && !model.hider.isPaused { model.toggle() }
         askAboutNewApps()
     }
     @objc private func switchCompact() { model.configuration.isCompact.toggle() }

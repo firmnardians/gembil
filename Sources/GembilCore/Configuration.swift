@@ -10,6 +10,9 @@ public struct Configuration: Codable, Equatable {
     public var toggleShortcut: Shortcut?
     /// How long the hidden icons stay. Zero keeps them until the next click.
     public var revealSeconds = 8.0
+    /// macOS hides its own recording and music controls while any icon is hidden, so all icons show during these.
+    public var showsAllWhileRecording = true
+    public var showsAllWhilePlaying = true
     public var separators: [Separator] = []
     public var color = BarColor()
     public var scenery = Scenery()
@@ -30,6 +33,8 @@ public struct Configuration: Codable, Equatable {
         if modes.contains(where: { $0.id == current }) { currentModeID = current }
         toggleShortcut = try? values.decodeIfPresent(Shortcut.self, forKey: .toggleShortcut)
         revealSeconds = read(.revealSeconds, revealSeconds)
+        showsAllWhileRecording = read(.showsAllWhileRecording, showsAllWhileRecording)
+        showsAllWhilePlaying = read(.showsAllWhilePlaying, showsAllWhilePlaying)
         separators = read(.separators, separators)
         color = read(.color, color)
         scenery = read(.scenery, scenery)

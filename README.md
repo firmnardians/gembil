@@ -132,7 +132,8 @@ Prefer to build it yourself? See [Build from source](#build-from-source).
 
 - **A macOS update can stop the hiding.** Gembil uses an internal macOS feature that Apple does not document. The macOS 27.4 beta is reported to block it. If macOS refuses, all icons stay visible, Gembil tells you, and the other features keep working.
 - **Apps outside the Applications folder are always hidden** while the menu bar is compact. macOS decides this.
-- **macOS hides some of its own icons too,** such as Focus and Now Playing, and the clock may not respond to clicks while the menu bar is compact.
+- **All icons show during a screen recording or music.** While any icon is hidden, macOS also hides its own recording and music controls. So Gembil shows everything until about 10 seconds after a recording, or 30 seconds after the sound stops. Click the hamster to hide the icons anyway, or turn this off in **Settings → Compact**.
+- **macOS hides some of its other icons too,** such as Focus, and the clock may not respond to clicks while the menu bar is compact.
 - **Moving themes need some power.** On a MacBook with an M2 chip, macOS used about a tenth of one processor core to draw them. Turn off **Move** to avoid this.
 - **Not in the App Store.** Apps that use internal features are not allowed there.
 

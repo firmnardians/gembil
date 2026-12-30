@@ -74,3 +74,39 @@ private let running = [
     #expect(configuration.owner(of: shortcut, except: .toggle) == "Main")
     #expect(configuration.owner(of: shortcut, except: .mode(configuration.currentModeID)) == nil)
 }
+
+/// Looks once a second, as Gembil does, and gives the seconds at which all icons show.
+private func seconds(_ length: Int, watched: [Range<Int>] = [], app: [Range<Int>] = [], sound: [Range<Int>] = [], dismissedAt: Int? = nil) -> [Int] {
+    var activity = Activity()
+    let start = Date()
+    return (0..<length).filter { second in
+        activity.update(.init(isWatched: watched.contains { $0.contains(second) }, isScreenshotAppBusy: app.contains { $0.contains(second) }),
+                        isPlaying: sound.contains { $0.contains(second) }, at: start + Double(second))
+        if second == dismissedAt { activity.dismiss() }
+        return activity.isGoingOn
+    }
+}
+
+@Test func aRecordingShowsAllIconsUntilItEnds() {
+    // The Screenshot app waits three seconds for a choice, then records until 40.
+    #expect(seconds(60, watched: [3..<50], app: [0..<40]) == Array(4..<50))
+    // Another app records.
+    #expect(seconds(60, watched: [5..<50]) == Array(17..<50))
+    // macOS does not tell about the capture.
+    #expect(seconds(60, app: [0..<40]) == Array(20..<40))
+}
+
+@Test func screenshotsChangeNothing() {
+    // One after a long choice, and two in a row.
+    #expect(seconds(40, watched: [10..<20], app: [0..<11]).isEmpty)
+    #expect(seconds(40, watched: [4..<15], app: [0..<5, 6..<12]).isEmpty)
+}
+
+@Test func alertsAndBreaksBetweenSongsChangeNothing() {
+    #expect(seconds(20, sound: [0..<3]).isEmpty)
+    #expect(seconds(100, sound: [10..<20, 40..<50]) == Array(13..<79))
+}
+
+@Test func hidingAnywayLastsUntilTheSoundIsOver() {
+    #expect(seconds(80, sound: [0..<10, 45..<50], dismissedAt: 5) == [3, 4] + Array(48..<79))
+}
