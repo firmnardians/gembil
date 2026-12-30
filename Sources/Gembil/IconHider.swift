@@ -10,6 +10,9 @@ final class IconHider: ObservableObject {
     /// Set when macOS refused to hide.
     @Published private(set) var isRefused = false
 
+    /// Keeps the hidden icons in sight while Gembil asks about one of them.
+    var isHeld = false
+
     private var isCompact = false
     private var chosen: Set<String> = []
     private var revealSeconds = 8.0
@@ -64,7 +67,7 @@ final class IconHider: ObservableObject {
             try? await Task.sleep(for: .milliseconds(250))
             if Task.isCancelled { return }
             // Hiding an icon while its menu is open would close the menu, so wait until the user is done.
-            if isPointerInMenuBar || !openWindows().isSubset(of: before) { idleSince = Date() }
+            if isHeld || isPointerInMenuBar || !openWindows().isSubset(of: before) { idleSince = Date() }
         }
         isRevealed = false
         await apply()

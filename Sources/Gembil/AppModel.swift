@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import GembilCore
 
 struct AppChoice: Identifiable {
@@ -23,9 +24,17 @@ final class AppModel: ObservableObject {
     /// Shortcuts are off while a new one is recorded, or the old one would run instead.
     var isRecording = false { didSet { if isRecording != oldValue { registerShortcuts() } } }
 
+    /// True until a new user has seen the welcome window. People who already have settings never see it by themselves.
+    var needsWelcome: Bool {
+        get { defaults.bool(forKey: "needsWelcome") }
+        set { defaults.set(newValue, forKey: "needsWelcome") }
+    }
+    var showWelcome: () -> Void = {}
+
     let hider = IconHider()
     let loginItem = LoginItem()
     let updates = Updates()
+    let newApps: NewApps
     private let separators = SeparatorItems()
     private let barColor = BarColorWindows()
     private let defaults: UserDefaults
@@ -33,7 +42,10 @@ final class AppModel: ObservableObject {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        configuration = defaults.data(forKey: "configuration").flatMap { try? JSONDecoder().decode(Configuration.self, from: $0) } ?? Configuration()
+        newApps = NewApps(defaults: defaults)
+        let saved = defaults.data(forKey: "configuration")
+        configuration = saved.flatMap { try? JSONDecoder().decode(Configuration.self, from: $0) } ?? Configuration()
+        if saved == nil { needsWelcome = true }
     }
 
     /// Kept out of `init`, so tests can use a model without changing the menu bar.
@@ -46,9 +58,12 @@ final class AppModel: ObservableObject {
         }
         isStarted = true
         save()
+        newApps.start()
+        refusals = hider.$isRefused.dropFirst().sink { [weak self] in self?.lookForNewApps(isRefused: $0) }
         carryOut()
     }
     private var isStarted = false
+    private var refusals: AnyCancellable?
 
     private func save() {
         if let data = try? JSONEncoder().encode(configuration) { defaults.set(data, forKey: "configuration") }
@@ -60,6 +75,11 @@ final class AppModel: ObservableObject {
         separators.update(configuration.separators)
         barColor.update(configuration.color, configuration.scenery, hasDarkBar: hasDarkBar)
         registerShortcuts()
+        lookForNewApps(isRefused: hider.isRefused)
+    }
+
+    private func lookForNewApps(isRefused: Bool) {
+        newApps.update(configuration, isHiding: configuration.isCompact && !isRefused)
     }
 
     private func registerShortcuts() {

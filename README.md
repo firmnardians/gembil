@@ -47,8 +47,8 @@ Gembil is a hamster that lives in your menu bar and keeps your icons in its chee
 
 ![Three drawn menu bars: every icon before Gembil, only two chosen icons when compact, and the hidden icons after one click](docs/images/before-after.png)
 
-1. Click the hamster to open the settings, and turn on **Compact menu bar**.
-2. In **Modes**, choose the apps that should always stay visible.
+1. Open Gembil. A short welcome lets you choose the apps that should always stay visible.
+2. Click **Hide the Others**. You can change your choice later in **Settings → Modes**.
 3. Click the hamster whenever you need the rest. The hidden icons take the place of the visible ones, so they fit even next to a notch, and hide again after a few seconds.
 
 Right-click the hamster to switch modes, open the settings or quit.
@@ -84,6 +84,7 @@ Every theme is a chapter of one film. Choose a single chapter, or turn on **Play
 - **Modes.** Keep different sets of icons, for example for work and for presenting, and switch between them.
 - **Keyboard shortcuts.** One to show hidden icons and one for each mode. They work in every app.
 - **Hides again by itself.** After 5, 8, 15 or 30 seconds, or only when you click. It waits while you use a menu.
+- **Notices new apps.** A blue dot on the hamster means that a newly installed app may have a hidden icon. Click the hamster to keep it visible or hidden.
 - **Separators.** Group icons with a line, a dot, a space or your own label.
 - **Background.** Put a moving theme, one color or a gradient behind the menu bar, as strong as you like.
 - **Open at login.** Your menu bar is tidy as soon as you start your Mac.
@@ -162,7 +163,7 @@ Hold <kbd>⌘</kbd> and drag an icon or a Gembil separator to its new place. Thi
 <details>
 <summary><strong>Why does Gembil list apps that have no menu bar icon?</strong></summary>
 
-Without a permission, Gembil cannot see which apps have an icon, so it lists every running app. Choosing an app without an icon does no harm.
+Without a permission, Gembil cannot see which apps have an icon, so it lists every running app, and may ask about a new app that has no icon. Choosing an app without an icon does no harm.
 </details>
 
 <details>

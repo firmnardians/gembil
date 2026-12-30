@@ -17,14 +17,14 @@ enum Mascot: String {
 
     var menuBarImage: NSImage { Self.load(["menubar-\(rawValue).png", "menubar-\(rawValue)@2x.png"], size: 22) }
 
-    /// With a dot while a new version waits to be installed.
-    var menuBarImageWithDot: NSImage {
+    /// With a dot while something waits for the user.
+    func menuBarImage(dot: NSColor) -> NSImage {
         let mascot = menuBarImage
         return NSImage(size: mascot.size, flipped: false) { bounds in
             mascot.draw(in: bounds)
             NSColor.white.setFill()
             NSBezierPath(ovalIn: NSRect(x: 14, y: 14, width: 8, height: 8)).fill()
-            NSColor.systemRed.setFill()
+            dot.setFill()
             NSBezierPath(ovalIn: NSRect(x: 15, y: 15, width: 6, height: 6)).fill()
             return true
         }

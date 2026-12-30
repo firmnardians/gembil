@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- A welcome for new users: meet the hamster, choose the icons that stay, and pick a theme. Open it again from the About page
+- A blue dot on the hamster when a newly installed app may have a hidden icon. Click the hamster to keep it visible or hidden
+- Gembil says so when it is opened from outside the Applications folder, where macOS would hide its icon
+
 ## 0.5.0
 
 - Themes behind the menu bar: Winter, Ocean, Forest, Fight Night, Space and Night Shift. Each one tells a chapter of the same story, in which Gembil runs after a golden star

@@ -15,7 +15,7 @@ final class SettingsWindow {
          ("Modes", "square.stack", AnyView(ModesPage(model: model))),
          ("Separators", "distribute.horizontal.center", AnyView(SeparatorsPage(model: model))),
          ("Background", "paintpalette", AnyView(BackgroundPage(model: model))),
-         ("About", "info.circle", AnyView(AboutPage(updates: model.updates)))]
+         ("About", "info.circle", AnyView(AboutPage(updates: model.updates, showWelcome: { model.showWelcome() })))]
     }
 
     static func tabs(_ model: AppModel) -> NSTabViewController {

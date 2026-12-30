@@ -151,6 +151,152 @@ import Testing
         window.close()
     }
 
+    @Test func onlyNewUsersAreWelcomed() {
+        let defaults = UserDefaults(suiteName: "gembil-tests")!
+        let new = makeModel()
+        #expect(new.needsWelcome)
+        new.configuration.isCompact = true
+        // Quitting halfway shows it again, closing it does not.
+        #expect(AppModel(defaults: defaults).needsWelcome)
+        let welcome = WelcomeWindow(model: new)
+        welcome.show()
+        #expect(welcome.window?.contentLayoutRect.size == WelcomeWindow.size)
+        welcome.window?.close()
+        #expect(welcome.window == nil && !AppModel(defaults: defaults).needsWelcome)
+        // Somebody who updates from an older version has settings, but nothing about a welcome.
+        defaults.removeObject(forKey: "needsWelcome")
+        #expect(!AppModel(defaults: defaults).needsWelcome)
+    }
+
+    @Test func onlyLaterAppsAreNew() {
+        let model = makeModel(), defaults = UserDefaults(suiteName: "gembil-tests")!
+        func app(_ id: String) -> NewApp { NewApp(id: id, name: id, path: "/Applications/\(id).app") }
+        var running = [app("Old")]
+        func make() -> NewApps {
+            let new = NewApps(defaults: defaults)
+            new.running = { running }
+            new.installed = { ["Installed"] }
+            new.start()
+            return new
+        }
+        var apps = make(), configuration = model.configuration
+        running = [app("Old"), app("Installed"), app("Zoom"), app("Arc")]
+        apps.update(configuration, isHiding: true)
+        #expect(apps.waiting.map(\.id) == ["Arc", "Zoom"])
+        // An open question survives a restart, an answer too.
+        apps.accept(app("Arc"))
+        apps = make()
+        apps.update(configuration, isHiding: true)
+        #expect(apps.waiting.map(\.id) == ["Zoom"])
+        // Choosing it in any mode is an answer, also when it is taken back later.
+        configuration.update(configuration.addMode()) { $0.visibleApps = ["Zoom"] }
+        apps.update(configuration, isHiding: true)
+        apps.update(model.configuration, isHiding: true)
+        #expect(apps.waiting.isEmpty)
+        // An app that shows up while every icon is visible is not hidden without a word.
+        running.append(app("Seen"))
+        apps.update(configuration, isHiding: false)
+        apps.update(configuration, isHiding: true)
+        #expect(apps.waiting.isEmpty)
+    }
+
+    @Test func theQuestionHoldsTheIconsInSight() async throws {
+        let model = makeModel()
+        model.newApps.running = { [NewApp(id: "a", name: "A", path: "/a"), NewApp(id: "b", name: "B", path: "/b")] }
+        model.newApps.update(model.configuration, isHiding: true)
+        let window = NSWindow(contentRect: NSRect(x: 200, y: 400, width: 200, height: 60), styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.orderFrontRegardless()
+        let view = try #require(window.contentView), question = NewAppPopover(model: model)
+        // Clicking elsewhere closes it, and the question stays open.
+        question.show(below: view)
+        #expect(model.hider.isHeld)
+        question.close()
+        try await Task.sleep(for: .milliseconds(600))
+        #expect(!model.hider.isHeld && model.newApps.waiting.count == 2)
+        // Return keeps one app visible after the other, and the last answer closes it.
+        question.show(below: view)
+        try await Task.sleep(for: .milliseconds(600))
+        for left in [1, 0] {
+            let popover = try #require(NSApp.windows.first { $0 !== window && $0.isVisible && String(describing: type(of: $0)).contains("Popover") })
+            let key = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: popover.windowNumber, context: nil,
+                                                    characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: UInt16(kVK_Return)))
+            #expect(popover.performKeyEquivalent(with: key))
+            try await Task.sleep(for: .milliseconds(600))
+            #expect(model.newApps.waiting.count == left)
+        }
+        #expect(model.configuration.currentMode.visibleApps == ["a", "b"] && !model.hider.isHeld)
+        window.close()
+    }
+
+    /// Return presses the main button: Continue, Hide the Others, Done.
+    @Test func theWelcomeLeadsToACompactBar() async throws {
+        let model = makeModel()
+        let welcome = WelcomeWindow(model: model)
+        welcome.show()
+        for isCompact in [false, true, true] {
+            try await Task.sleep(for: .milliseconds(400))
+            let window = try #require(welcome.window)
+            let key = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                                    characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: false, keyCode: UInt16(kVK_Return)))
+            #expect(window.performKeyEquivalent(with: key))
+            try await Task.sleep(for: .milliseconds(200))
+            #expect(model.configuration.isCompact == isCompact)
+        }
+        #expect(welcome.window == nil && !model.needsWelcome)
+    }
+
+    /// Draws the question about a new app and the dots to SNAPSHOT_DIR, to look at.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil)) func newAppSnapshots() async throws {
+        let folder = URL(filePath: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"]!)
+        let model = makeModel()
+        model.newApps.running = { [NewApp(id: "x", name: "Music", path: "/System/Applications/Music.app")] }
+        model.newApps.update(model.configuration, isHiding: true)
+        for (name, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+            if name == "dark" { model.configuration.addMode() }
+            let view = NSHostingView(rootView: VStack(spacing: 0) {
+                HStack { ForEach([NSColor.systemBlue, .systemRed], id: \.self) { Image(nsImage: Mascot.full.menuBarImage(dot: $0)) } }
+                NewAppQuestion(model: model, newApps: model.newApps, done: {})
+            }.background(Color(nsColor: .windowBackgroundColor)))
+            let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: -3000, y: 0), size: view.fittingSize), styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.appearance = NSAppearance(named: appearance)
+            window.contentView = view
+            window.orderFrontRegardless()
+            try await Task.sleep(for: .milliseconds(500))
+            let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appending(path: "newapp-\(name).png"))
+            window.close()
+        }
+    }
+
+    /// Draws the welcome window to SNAPSHOT_DIR, to look at.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil)) func welcomeSnapshots() async throws {
+        let folder = URL(filePath: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"]!)
+        let model = makeModel()
+        for (name, step, isInApplications, appearance) in [("hello", WelcomePage.Step.hello, true, NSAppearance.Name.aqua), ("outside", .hello, false, .darkAqua), ("icons", .icons, true, .aqua),
+                                                           ("icons-dark", .icons, true, .darkAqua), ("extras", .extras, true, .aqua), ("extras-dark", .extras, true, .darkAqua)] {
+            if step == .extras {
+                model.configuration.isCompact = true
+                model.configuration.color.isOn = true
+                model.configuration.scenery.theme = .ocean
+            }
+            let window = NSWindow(contentRect: NSRect(origin: NSPoint(x: -3000, y: 0), size: WelcomeWindow.size), styleMask: [.titled], backing: .buffered, defer: false)
+            window.isReleasedWhenClosed = false
+            window.appearance = NSAppearance(named: appearance)
+            let view = NSHostingView(rootView: WelcomePage(model: model, hider: model.hider, loginItem: model.loginItem, isInApplications: isInApplications, step: step, close: {})
+                .background(Color(nsColor: .windowBackgroundColor)))
+            window.contentView = view
+            window.orderFrontRegardless()
+            try await Task.sleep(for: .milliseconds(700))
+            let bitmap = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            try bitmap.representation(using: .png, properties: [:])?.write(to: folder.appending(path: "welcome-\(name).png"))
+            window.close()
+        }
+    }
+
     /// Draws every page to SNAPSHOT_DIR, to look at. Does nothing without it.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"] != nil)) func snapshots() async throws {
         let folder = URL(filePath: ProcessInfo.processInfo.environment["SNAPSHOT_DIR"]!)

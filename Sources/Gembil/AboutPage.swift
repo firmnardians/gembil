@@ -3,11 +3,13 @@ import SwiftUI
 /// The version and its updates.
 struct AboutPage: View {
     @ObservedObject var updates: Updates
+    var showWelcome: () -> Void = {}
 
     var body: some View {
         Form {
             Section {
                 LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Development")
+                LabeledContent("How Gembil works") { Button("Show Welcome", action: showWelcome) }
             } header: {
                 VStack(spacing: 4) {
                     Image(nsImage: Mascot.full.image).accessibilityHidden(true)

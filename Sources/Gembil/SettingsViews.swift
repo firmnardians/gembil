@@ -36,18 +36,26 @@ struct CompactPage: View {
                 ShortcutRecorder(model: model, target: .toggle)
             }
             Section {
-                Toggle(isOn: Binding(get: { loginItem.isOn }, set: { loginItem.set($0) })) {
-                    Text("Open at login")
-                    if loginItem.hasFailed { Text("macOS refused. Make sure Gembil is in the Applications folder.").foregroundStyle(.red) }
-                }
-                if loginItem.needsApproval {
-                    LabeledContent("Allow Gembil in System Settings first.") {
-                        Button("Open System Settings") { loginItem.openSystemSettings() }
-                    }
-                }
+                LoginToggle(loginItem: loginItem)
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+struct LoginToggle: View {
+    @ObservedObject var loginItem: LoginItem
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { loginItem.isOn }, set: { loginItem.set($0) })) {
+            Text("Open at login")
+            if loginItem.hasFailed { Text("macOS refused. Make sure Gembil is in the Applications folder.").foregroundStyle(.red) }
+        }
+        if loginItem.needsApproval {
+            LabeledContent("Allow Gembil in System Settings first.") {
+                Button("Open System Settings") { loginItem.openSystemSettings() }
+            }
+        }
     }
 }
 
@@ -98,26 +106,7 @@ struct ModesPage: View {
                     }
                 }
                 Section {
-                    ForEach(model.appChoices(for: mode)) { app in
-                        Toggle(isOn: Binding(
-                            get: { mode.visibleApps.contains(app.id) },
-                            set: { isOn in
-                                model.configuration.update(mode.id) {
-                                    if isOn { $0.visibleApps.insert(app.id) } else { $0.visibleApps.remove(app.id) }
-                                }
-                            })) {
-                            HStack {
-                                Image(nsImage: app.icon).resizable().frame(width: 20, height: 20)
-                                VStack(alignment: .leading) {
-                                    Text(app.name)
-                                    if app.isOutsideApplications {
-                                        Text("Outside the Applications folder, so it is always hidden").font(.caption).foregroundStyle(.secondary)
-                                    }
-                                }
-                            }
-                        }
-                        .disabled(app.isOutsideApplications)
-                    }
+                    AppToggles(model: model, mode: mode)
                 } header: {
                     Text("Always visible")
                 } footer: {
@@ -127,6 +116,43 @@ struct ModesPage: View {
             }
             .formStyle(.grouped)
             .id(mode.id)
+        }
+    }
+}
+
+/// One switch per running app, for the icons that stay visible in a mode.
+struct AppToggles: View {
+    @ObservedObject var model: AppModel
+    @ObservedObject private var newApps: NewApps
+    let mode: Mode
+
+    init(model: AppModel, mode: Mode) {
+        self.model = model
+        self.mode = mode
+        newApps = model.newApps
+    }
+
+    var body: some View {
+        ForEach(model.appChoices(for: mode)) { app in
+            Toggle(isOn: Binding(
+                get: { mode.visibleApps.contains(app.id) },
+                set: { isOn in
+                    model.configuration.update(mode.id) {
+                        if isOn { $0.visibleApps.insert(app.id) } else { $0.visibleApps.remove(app.id) }
+                    }
+                })) {
+                HStack {
+                    Image(nsImage: app.icon).resizable().frame(width: 20, height: 20)
+                    VStack(alignment: .leading) {
+                        Text(app.name)
+                        if newApps.waiting.contains(where: { $0.id == app.id }) { Text("New").font(.caption).foregroundStyle(.blue) }
+                        if app.isOutsideApplications {
+                            Text("Outside the Applications folder, so it is always hidden").font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+            .disabled(app.isOutsideApplications)
         }
     }
 }
@@ -259,7 +285,7 @@ struct BackgroundPage: View {
 }
 
 /// A picture of a theme to choose it with.
-private struct ThemeCard: View {
+struct ThemeCard: View {
     let theme: Scenery.Theme
     let isDark, isChosen: Bool
     let choose: () -> Void

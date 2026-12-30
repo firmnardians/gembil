@@ -6,6 +6,8 @@ import MenuBarPrivate
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let model = AppModel()
     private lazy var settings = SettingsWindow(model: model)
+    private lazy var question = NewAppPopover(model: model)
+    private lazy var welcome = WelcomeWindow(model: model)
     private var statusItem: NSStatusItem?
     private var changes: AnyCancellable?
     private var barAppearance: NSKeyValueObservation?
@@ -20,11 +22,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         changes = model.$configuration.map(\.isCompact).combineLatest(model.hider.$isRevealed, model.hider.$isRefused)
             .map { isCompact, isRevealed, isRefused in Mascot(isCompact: isCompact && !isRefused, isRevealed: isRevealed) }
             .removeDuplicates()
-            .combineLatest(model.updates.$phase.map(\.isReady).removeDuplicates())
-            .sink { [weak item] mascot, hasUpdate in
-                item?.button?.image = hasUpdate ? mascot.menuBarImageWithDot : mascot.menuBarImage
+            .combineLatest(model.updates.$phase.map(\.isReady).removeDuplicates(), model.newApps.$waiting.map(\.first).removeDuplicates())
+            .sink { [weak item] mascot, hasUpdate, newApp in
+                // Red for a new version, blue for a new app.
+                item?.button?.image = hasUpdate || newApp != nil ? mascot.menuBarImage(dot: newApp != nil ? .systemBlue : .systemRed) : mascot.menuBarImage
                 let state = mascot == .open ? "Gembil, hidden icons are showing" : mascot == .full ? "Gembil, the menu bar is compact" : "Gembil, all icons are showing"
-                item?.button?.setAccessibilityLabel(hasUpdate ? state + ", a new version is ready to install" : state)
+                item?.button?.setAccessibilityLabel(state + (hasUpdate ? ", a new version is ready to install" : "") + (newApp.map { ", \($0.name) is new" } ?? ""))
             }
         // macOS gives the button a dark appearance when the menu bar text is white.
         barAppearance = item.button?.observe(\.effectiveAppearance, options: [.initial, .new]) { [weak self] button, _ in
@@ -38,6 +41,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         log("started, private API available=\(MBPIsAvailable()), path=\(Bundle.main.bundlePath)")
         model.start()
         model.updates.start()
+        model.showWelcome = { [weak self] in self?.welcome.show() }
+        if model.needsWelcome { welcome.show() }
     }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
@@ -53,7 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// Opening Gembil again from Finder or Spotlight shows the settings, in case its icon does not fit.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
-        settings.show()
+        showWindow()
         return false
     }
 
@@ -62,14 +67,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
             showMenu()
         } else if !model.toggle() {
-            settings.show()
+            showWindow()
+        } else if model.hider.isRevealed {
+            askAboutNewApps()
         }
+    }
+
+    private func askAboutNewApps() {
+        if let button = statusItem?.button { question.show(below: button) }
+    }
+
+    /// The settings, or the welcome window as long as it is open.
+    private func showWindow() {
+        if welcome.window == nil { settings.show() } else { welcome.show() }
     }
 
     private func showMenu() {
         let menu = NSMenu()
         if case .ready(let version) = model.updates.phase {
             menu.addItem(withTitle: "Install Gembil \(version)", action: #selector(installUpdate), keyEquivalent: "")
+            menu.addItem(.separator())
+        }
+        if let app = model.newApps.waiting.first {
+            menu.addItem(withTitle: "\(app.name) Is New…", action: #selector(showNewApp), keyEquivalent: "")
             menu.addItem(.separator())
         }
         let compact = menu.addItem(withTitle: "Compact Menu Bar", action: #selector(switchCompact), keyEquivalent: "")
@@ -92,6 +112,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem?.menu = nil
     }
 
+    @objc private func showNewApp() {
+        if !model.hider.isRevealed { model.toggle() }
+        askAboutNewApps()
+    }
     @objc private func switchCompact() { model.configuration.isCompact.toggle() }
     @objc private func showSettings() { settings.show() }
     @objc private func installUpdate() { model.updates.install() }
