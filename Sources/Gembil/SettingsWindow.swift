@@ -18,20 +18,24 @@ final class SettingsWindow {
          ("About", "info.circle", AnyView(AboutPage(updates: model.updates)))]
     }
 
+    static func tabs(_ model: AppModel) -> NSTabViewController {
+        let tabs = NSTabViewController()
+        tabs.tabStyle = .toolbar
+        for page in pages(model) {
+            let host = NSHostingController(rootView: page.view.frame(width: size.width, height: size.height))
+            host.title = page.title
+            host.preferredContentSize = size
+            let item = NSTabViewItem(viewController: host)
+            item.label = page.title
+            item.image = NSImage(systemSymbolName: page.symbol, accessibilityDescription: nil)
+            tabs.addTabViewItem(item)
+        }
+        return tabs
+    }
+
     func show(page title: String? = nil) {
         if window == nil {
-            let tabs = NSTabViewController()
-            tabs.tabStyle = .toolbar
-            for page in Self.pages(model) {
-                let host = NSHostingController(rootView: page.view.frame(width: Self.size.width, height: Self.size.height))
-                host.title = page.title
-                host.preferredContentSize = Self.size
-                let item = NSTabViewItem(viewController: host)
-                item.label = page.title
-                item.image = NSImage(systemSymbolName: page.symbol, accessibilityDescription: nil)
-                tabs.addTabViewItem(item)
-            }
-            let new = NSWindow(contentViewController: tabs)
+            let new = NSWindow(contentViewController: Self.tabs(model))
             new.styleMask = [.titled, .closable, .miniaturizable]
             new.toolbarStyle = .preference
             new.isReleasedWhenClosed = false

@@ -103,8 +103,12 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Listed instead of the running apps, so the README pictures show nobody's own apps.
+    var sampleApps: [AppChoice]?
+
     /// Running apps, plus chosen apps that do not run now. Which of them have an icon is not known without a permission.
     func appChoices(for mode: Mode) -> [AppChoice] {
+        if let sampleApps { return sampleApps }
         var choices: [String: AppChoice] = [:]
         for app in NSWorkspace.shared.runningApplications {
             guard let id = app.bundleIdentifier, !id.hasPrefix("com.apple."), id != Bundle.main.bundleIdentifier,
