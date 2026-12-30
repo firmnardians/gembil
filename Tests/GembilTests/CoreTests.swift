@@ -30,17 +30,26 @@ private let running = [
     }
     configuration.separators = [Separator(kind: .label, text: "Work")]
     configuration.color.isOn = true
+    configuration.scenery.theme = .ocean
     let copy = try JSONDecoder().decode(Configuration.self, from: JSONEncoder().encode(configuration))
     #expect(copy == configuration)
 }
 
 @Test func unreadablePartsFallBackAlone() throws {
-    let json = #"{"isCompact":true,"revealSeconds":"soon","separators":[{"kind":"star"}],"currentModeID":"00000000-0000-0000-0000-000000000000"}"#
+    let json = #"{"isCompact":true,"revealSeconds":"soon","separators":[{"kind":"star"}],"color":{"isOn":true,"isGradient":false,"start":{"red":1,"green":0,"blue":0},"end":{"red":0,"green":0,"blue":0},"opacity":1},"scenery":{"theme":"jungle"},"currentModeID":"00000000-0000-0000-0000-000000000000"}"#
     let configuration = try JSONDecoder().decode(Configuration.self, from: Data(json.utf8))
     #expect(configuration.isCompact)
     #expect(configuration.revealSeconds == 8)
     #expect(configuration.separators.isEmpty)
+    // A theme this version does not know falls back to the color.
+    #expect(configuration.color.isOn && configuration.scenery == Scenery())
     #expect(configuration.currentMode.name == "Main")
+}
+
+@Test func themesKeepTheirSettingsAfterAnUpdate() throws {
+    // Saved by a version without the movie.
+    let old = try JSONDecoder().decode(Scenery.self, from: Data(#"{"theme":"fight","isMoving":false,"opacity":0.7}"#.utf8))
+    #expect(old.theme == .fight && !old.isMoving && old.opacity == 0.7 && old.isMovie)
 }
 
 @Test func thereIsAlwaysACurrentMode() {

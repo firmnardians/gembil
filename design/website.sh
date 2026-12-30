@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rebuilds the pictures of the website, which has its own repository in website/. Needs cwebp (brew install webp).
+# Rebuilds the pictures of the website, which has its own repository in website/. The themes come from story.sh. Needs cwebp (brew install webp).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -23,7 +23,7 @@ for pid in "${pids[@]}"; do wait "$pid"; done
 mkdir -p "$out/img"
 for mood in full open asleep blink; do cwebp -quiet -q 88 -alpha_q 95 -resize 1000 1000 "$tmp/$mood.png" -o "$out/img/$mood.webp"; done
 for mood in full open asleep; do cwebp -quiet -lossless "Resources/Mascot/menubar-$mood@2x.png" -o "$out/img/mini-$mood.webp"; done
-for name in compact modes separators color; do cwebp -quiet -q 88 "$tmp/$name.png" -o "$out/img/$name.webp"; done
+for name in compact modes separators background; do cwebp -quiet -q 88 "$tmp/$name.png" -o "$out/img/$name.webp"; done
 python3 - "$tmp" <<'PY'
 import base64, sys
 tmp = sys.argv[1]; path = f"{tmp}/share.html"; page = open(path).read()

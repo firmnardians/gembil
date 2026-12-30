@@ -12,6 +12,7 @@ public struct Configuration: Codable, Equatable {
     public var revealSeconds = 8.0
     public var separators: [Separator] = []
     public var color = BarColor()
+    public var scenery = Scenery()
 
     public init(modes: [Mode] = [Mode(name: "Main")]) {
         self.modes = modes
@@ -31,6 +32,7 @@ public struct Configuration: Codable, Equatable {
         revealSeconds = read(.revealSeconds, revealSeconds)
         separators = read(.separators, separators)
         color = read(.color, color)
+        scenery = read(.scenery, scenery)
     }
 
     public var currentMode: Mode { modes.first { $0.id == currentModeID } ?? modes[0] }
@@ -127,4 +129,26 @@ public struct BarColor: Codable, Equatable {
     public var end = RGB(0.02, 0.71, 0.83)
     public var opacity = 0.6
     public init() {}
+}
+
+/// A drawn scene behind the menu bar icons, used instead of a color.
+public struct Scenery: Codable, Equatable {
+    /// In the order of the story.
+    public enum Theme: String, Codable, CaseIterable, Sendable { case winter, ocean, forest, fight, space, nightShift }
+    /// Nil uses the color.
+    public var theme: Theme?
+    public var isMoving = true
+    /// Goes on with the next theme when the story of one is over, up to the last one.
+    public var isMovie = true
+    public var opacity = 1.0
+    public init() {}
+
+    /// Values that are missing or unknown fall back alone, so an older or newer version keeps the rest.
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        theme = try? values.decodeIfPresent(Theme.self, forKey: .theme)
+        isMoving = (try? values.decode(Bool.self, forKey: .isMoving)) ?? isMoving
+        isMovie = (try? values.decode(Bool.self, forKey: .isMovie)) ?? isMovie
+        opacity = (try? values.decode(Double.self, forKey: .opacity)) ?? opacity
+    }
 }

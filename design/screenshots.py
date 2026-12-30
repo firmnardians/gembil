@@ -20,6 +20,8 @@ CHOSEN = ["music.note", "bubble.left.fill"]
 SYSTEM = ["wifi", "battery.75percent", "switch.2"]
 TINT = "linear-gradient(90deg,rgba(79,69,230,.85),rgba(5,181,212,.85))"
 
+SCENE = f"url({data(f'{src}/scene.png')}) 0 0/1200px 34px"
+
 def symbols(names): return "".join(f'<img src="{data(f"{src}/symbol-{n}.png")}" style="height:20px;display:block">' for n in names)
 def hamster(mood): return f'<img src="{data(f"Resources/Mascot/menubar-{mood}@2x.png")}" style="height:22px;display:block">'
 def text(t, weight=500): return f'<span style="font-size:13px;font-weight:{weight};white-space:nowrap">{t}</span>'
@@ -31,8 +33,8 @@ def bar(width, items, back, radius=0):
 
 clock = text("Wed 30 Dec&ensp;09:41")
 page("hero", '<div style="position:absolute;width:1200px;height:760px;background:linear-gradient(135deg,#8e8bff,#5a7df0 50%,#5cc9dc)"></div>'
-     + at(0, 0, bar(1200, text("Work") + LINE + symbols(CHOSEN) + hamster("full") + symbols(SYSTEM) + clock, TINT))
-     + at(90, 130, window("modes", 580)) + at(540, 80, window("compact", 580)))
+     + at(0, 0, bar(1200, text("Work") + LINE + symbols(CHOSEN) + hamster("full") + symbols(SYSTEM) + clock, SCENE))
+     + at(80, 116, window("compact", 580)) + at(540, 72, window("background", 580)))
 
 def row(y, title, note, items, back):
     return (at(40, y, f'<div style="font-size:19px;font-weight:700;color:#1d1b3a">{title}<span style="font-size:15px;font-weight:400;color:#65628a;margin-left:10px">{note}</span></div>')
@@ -42,7 +44,7 @@ page("before-after", '<div style="position:absolute;width:940px;height:330px;bac
      + row(124, "Compact", "only the icons you choose", symbols(CHOSEN) + hamster("full") + symbols(SYSTEM) + clock, TINT)
      + row(222, "One click on Gembil", "the hidden icons take their turn", symbols(HIDDEN) + hamster("open") + symbols(SYSTEM) + clock, TINT))
 
-for name in ["modes", "separators", "color"]:
+for name in ["modes", "separators", "background"]:
     page(name, at(40, 24, window(name, 580)))
 page("download", '<div style="margin:4px;width:252px;height:56px;border-radius:28px;background:linear-gradient(#8e8bff,#4632c8);color:#fff;'
      'display:flex;align-items:center;justify-content:center;gap:10px;font-size:19px;font-weight:700;font-family:-apple-system,sans-serif">'

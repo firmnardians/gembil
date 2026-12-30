@@ -180,38 +180,104 @@ extension Separator.Kind {
     }
 }
 
-struct ColorPage: View {
+struct BackgroundPage: View {
     @ObservedObject var model: AppModel
     private var color: BarColor { model.configuration.color }
+    private var scenery: Scenery { model.configuration.scenery }
+
+    private enum Style { case color, gradient, theme }
+    private var style: Binding<Style> {
+        Binding(get: { scenery.theme != nil ? .theme : color.isGradient ? .gradient : .color },
+                set: { new in
+                    var configuration = model.configuration
+                    configuration.scenery.theme = new == .theme ? configuration.scenery.theme ?? .winter : nil
+                    if new != .theme { configuration.color.isGradient = new == .gradient }
+                    model.configuration = configuration
+                })
+    }
 
     var body: some View {
         Form {
             Section {
-                Toggle("Color the menu bar", isOn: $model.configuration.color.isOn)
-                RoundedRectangle(cornerRadius: 6)
-                    .fill(LinearGradient(colors: [color.start, color.isGradient ? color.end : color.start].map { Color(nsColor: $0.nsColor) },
-                                         startPoint: .leading, endPoint: .trailing))
-                    .opacity(color.opacity).frame(height: 24).accessibilityHidden(true)
-            }
-            Section {
-                Picker("Style", selection: $model.configuration.color.isGradient) {
-                    Text("One color").tag(false)
-                    Text("Gradient").tag(true)
+                Toggle("Decorate the menu bar", isOn: $model.configuration.color.isOn)
+                Picker("Style", selection: style) {
+                    Text("One color").tag(Style.color)
+                    Text("Gradient").tag(Style.gradient)
+                    Text("Theme").tag(Style.theme)
                 }
-                ColorPicker(color.isGradient ? "Left color" : "Color", selection: binding(\.start), supportsOpacity: false)
-                if color.isGradient { ColorPicker("Right color", selection: binding(\.end), supportsOpacity: false) }
-                Slider(value: $model.configuration.color.opacity, in: 0.1...1) { Text("Strength") }
-            } footer: {
-                Text("macOS picks the color of the menu bar text from your wallpaper. If the text is hard to read, lower the strength.")
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                .pickerStyle(.segmented)
+                .disabled(!color.isOn)
+            }
+            Group {
+                if let theme = scenery.theme { themes(theme) } else { colors }
             }
             .disabled(!color.isOn)
         }
         .formStyle(.grouped)
     }
 
+    private func themes(_ chosen: Scenery.Theme) -> some View {
+        Section {
+            LazyVGrid(columns: [GridItem(spacing: 12), GridItem()], spacing: 12) {
+                ForEach(Scenery.Theme.allCases, id: \.self) { theme in
+                    ThemeCard(theme: theme, isDark: model.hasDarkBar, isChosen: theme == chosen) { model.configuration.scenery.theme = theme }
+                }
+            }
+            .padding(.vertical, 4)
+            Toggle("Move", isOn: $model.configuration.scenery.isMoving)
+            Toggle(isOn: $model.configuration.scenery.isMovie) {
+                Text("Play as a movie")
+                Text("Follows the golden star from the theme you choose to the last one.")
+            }
+            .disabled(!scenery.isMoving)
+            Slider(value: $model.configuration.scenery.opacity, in: 0.3...1) { Text("Strength") }
+        } footer: {
+            Text("Themes stand still in Low Power Mode and when Reduce Motion is on. They turn light or dark to suit the menu bar text.")
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private var colors: some View {
+        Section {
+            RoundedRectangle(cornerRadius: 6)
+                .fill(LinearGradient(colors: [color.start, color.isGradient ? color.end : color.start].map { Color(nsColor: $0.nsColor) },
+                                     startPoint: .leading, endPoint: .trailing))
+                .opacity(color.opacity).frame(height: 24).accessibilityHidden(true)
+            ColorPicker(color.isGradient ? "Left color" : "Color", selection: binding(\.start), supportsOpacity: false)
+            if color.isGradient { ColorPicker("Right color", selection: binding(\.end), supportsOpacity: false) }
+            Slider(value: $model.configuration.color.opacity, in: 0.1...1) { Text("Strength") }
+        } footer: {
+            Text("macOS picks the color of the menu bar text from your wallpaper. If the text is hard to read, lower the strength.")
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     private func binding(_ key: WritableKeyPath<BarColor, BarColor.RGB>) -> Binding<Color> {
         Binding(get: { Color(nsColor: color[keyPath: key].nsColor) },
                 set: { model.configuration.color[keyPath: key] = BarColor.RGB(NSColor($0)) })
+    }
+}
+
+/// A picture of a theme to choose it with.
+private struct ThemeCard: View {
+    let theme: Scenery.Theme
+    let isDark, isChosen: Bool
+    let choose: () -> Void
+
+    var body: some View {
+        Button(action: choose) {
+            VStack(alignment: .leading, spacing: 5) {
+                SceneryPicture(theme: theme, isDark: isDark).id(isDark)
+                    .frame(height: 40)
+                    .clipShape(.rect(cornerRadius: 7))
+                    .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(isChosen ? Color.accentColor : .primary.opacity(0.15), lineWidth: isChosen ? 3 : 1) }
+                Text(theme.title).fontWeight(isChosen ? .semibold : .regular)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help(theme.story)
+        .accessibilityHint(theme.story)
+        .accessibilityAddTraits(isChosen ? .isSelected : [])
     }
 }

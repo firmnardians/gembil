@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var settings = SettingsWindow(model: model)
     private var statusItem: NSStatusItem?
     private var changes: AnyCancellable?
+    private var barAppearance: NSKeyValueObservation?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -25,6 +26,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 let state = mascot == .open ? "Gembil, hidden icons are showing" : mascot == .full ? "Gembil, the menu bar is compact" : "Gembil, all icons are showing"
                 item?.button?.setAccessibilityLabel(hasUpdate ? state + ", a new version is ready to install" : state)
             }
+        // macOS gives the button a dark appearance when the menu bar text is white.
+        barAppearance = item.button?.observe(\.effectiveAppearance, options: [.initial, .new]) { [weak self] button, _ in
+            MainActor.assumeIsolated {
+                let isDark = button.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+                guard let model = self?.model, model.hasDarkBar != isDark else { return }
+                log("menu bar text is now \(isDark ? "white" : "black")")
+                model.hasDarkBar = isDark
+            }
+        }
         log("started, private API available=\(MBPIsAvailable()), path=\(Bundle.main.bundlePath)")
         model.start()
         model.updates.start()

@@ -4,7 +4,7 @@ import SwiftUI
 /// The settings window, with one page per toolbar tab.
 @MainActor
 final class SettingsWindow {
-    static let size = NSSize(width: 580, height: 460)
+    static let size = NSSize(width: 580, height: 524)
     private let model: AppModel
     private(set) var window: NSWindow?
 
@@ -14,7 +14,7 @@ final class SettingsWindow {
         [("Compact", "menubar.rectangle", AnyView(CompactPage(model: model, hider: model.hider, loginItem: model.loginItem))),
          ("Modes", "square.stack", AnyView(ModesPage(model: model))),
          ("Separators", "distribute.horizontal.center", AnyView(SeparatorsPage(model: model))),
-         ("Color", "paintpalette", AnyView(ColorPage(model: model))),
+         ("Background", "paintpalette", AnyView(BackgroundPage(model: model))),
          ("About", "info.circle", AnyView(AboutPage(updates: model.updates)))]
     }
 

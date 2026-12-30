@@ -51,10 +51,10 @@ import Testing
         }
         configuration.separators = [Separator(kind: .label, text: "Work"), Separator(kind: .line), Separator(kind: .space, width: 24), Separator(kind: .dot)]
         configuration.color.isOn = true
-        configuration.color.isGradient = true
+        configuration.scenery.theme = .winter
         model.configuration = configuration
 
-        for (index, name, appearance) in [(0, "compact", NSAppearance.Name.aqua), (1, "modes", .aqua), (2, "separators", .aqua), (3, "color", .darkAqua)] {
+        for (index, name, appearance) in [(0, "compact", NSAppearance.Name.aqua), (1, "modes", .aqua), (2, "separators", .aqua), (3, "background", .darkAqua)] {
             let tabs = SettingsWindow.tabs(model)
             let window = ActiveWindow(contentViewController: tabs)
             window.styleMask = [.titled, .closable, .miniaturizable]
@@ -72,6 +72,12 @@ import Testing
             window.close()
         }
         defaults.removePersistentDomain(forName: "gembil-readme")
+    }
+
+    /// The moment when Santa meets the Christmas tree, for the drawn menu bar.
+    @Test func scene() throws {
+        let picture = try SceneryCamera(.winter, size: CGSize(width: 1200, height: 34)).picture(at: 6.4)
+        try NSBitmapImageRep(cgImage: picture).representation(using: .png, properties: [:])?.write(to: folder.appending(path: "scene.png"))
     }
 
     /// White symbols for the drawn menu bars.

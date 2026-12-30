@@ -65,6 +65,52 @@ import Testing
         #expect(AppModel(defaults: UserDefaults(suiteName: "gembil-tests")!).configuration == model.configuration)
     }
 
+    /// Every drawing must be readable as SVG, and a still scene must not cost anything.
+    @Test(arguments: Scenery.Theme.allCases, [true, false]) func themesAreComplete(theme: Scenery.Theme, isMoving: Bool) {
+        func all(_ layer: CALayer) -> [CALayer] { [layer] + (layer.sublayers ?? []).flatMap(all) }
+        for (width, isDark) in [(1470.0, true), (5120, false)] {
+            let stage = Stage(size: CGSize(width: width, height: 33), isDark: isDark, isMoving: isMoving, backingScale: 1, notch: width / 2 - 92...width / 2 + 92)
+            let seconds = theme.build(on: stage)
+            #expect((15...90).contains(seconds))
+            let layers = all(stage.root)
+            #expect(layers.filter { $0.contents != nil }.count > 8)
+            #expect(layers.allSatisfy { $0.sublayers != nil || $0 is CAGradientLayer || $0.contents != nil })
+            #expect((stage.movements > 0) == isMoving)
+            // Menu bar text stays readable on every color, wherever it is.
+            let colors = layers.compactMap { ($0 as? CAGradientLayer)?.colors as? [CGColor] }.joined().compactMap(\.components).map { ($0[0], $0[1], $0[2]) }
+                + layers.compactMap { $0.contents.map { $0 as! CGImage } }.flatMap(solidColors)
+            let levels = colors.map { Tone.brightness($0.0, $0.1, $0.2) }
+            #expect(isDark ? levels.max()! <= Tone.brightest : levels.min()! >= Tone.darkest)
+            // Nothing that stands still hides behind the camera.
+            if !isMoving {
+                let hidden = stage.root.sublayers!.filter { $0.frame.width < 60 && abs($0.position.x - stage.width / 2) < 88 }
+                #expect(hidden.isEmpty)
+            }
+        }
+    }
+
+    @Test func theMovieEndsWithTheLastTheme() {
+        let chapters = Array(sequence(first: Scenery.Theme.winter) { $0.next })
+        #expect(chapters == Scenery.Theme.allCases && chapters.last == .nightShift)
+    }
+
+    private func solidColors(_ image: CGImage) -> [(Double, Double, Double)] {
+        guard let bytes = image.dataProvider?.data as Data? else { return [] }
+        return (0..<image.height).flatMap { y in
+            (0..<image.width).compactMap { x in
+                let at = y * image.bytesPerRow + x * 4
+                // Rounding makes the color of nearly clear pixels meaningless.
+                guard bytes[at + 3] > 200 else { return nil }
+                let alpha = Double(bytes[at + 3])
+                return (Double(bytes[at]) / alpha, Double(bytes[at + 1]) / alpha, Double(bytes[at + 2]) / alpha)
+            }
+        }
+    }
+
+    @Test func fightersHaveEveryPose() {
+        for fighter in [Fighter.hero, .ninja] { for pose in Fighter.Pose.allCases { #expect(fighter.sprite(pose).image(scale: 2) != nil) } }
+    }
+
     @Test func choosingAModeMakesTheBarCompact() {
         let model = makeModel()
         let id = model.configuration.addMode()
@@ -116,6 +162,7 @@ import Testing
         model.configuration.separators = Separator.Kind.allCases.map { Separator(kind: $0, text: "Work") }
         model.configuration.color.isOn = true
         model.configuration.color.isGradient = true
+        if ProcessInfo.processInfo.environment["SNAPSHOT_THEME"] != nil { model.configuration.scenery.theme = .ocean }
         let about = [("About-ready", Updates(phase: .ready(version: "0.5.0"), isAvailable: true)), ("About-failed", Updates(phase: .failed(whileInstalling: false), isAvailable: true))]
         for page in SettingsWindow.pages(model) + about.map({ ($0.0, "", AnyView(AboutPage(updates: $0.1))) }) {
             for appearance in [NSAppearance.Name.aqua, .darkAqua] {

@@ -18,6 +18,8 @@ final class AppModel: ObservableObject {
         didSet { if configuration != oldValue { save(); carryOut() } }
     }
     @Published private(set) var refusedShortcuts: Set<ShortcutTarget> = []
+    /// Whether macOS shows white text in the menu bar. Scenes have a dark and a light version.
+    @Published var hasDarkBar = true { didSet { if hasDarkBar != oldValue { carryOut() } } }
     /// Shortcuts are off while a new one is recorded, or the old one would run instead.
     var isRecording = false { didSet { if isRecording != oldValue { registerShortcuts() } } }
 
@@ -56,7 +58,7 @@ final class AppModel: ObservableObject {
         guard isStarted else { return }
         hider.update(configuration)
         separators.update(configuration.separators)
-        barColor.update(configuration.color)
+        barColor.update(configuration.color, configuration.scenery, hasDarkBar: hasDarkBar)
         registerShortcuts()
     }
 

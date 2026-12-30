@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>A chubby-cheeked hamster that tidies your Mac menu bar.</strong><br>
-  Hide the icons you rarely need, group the rest, and add some color. No permissions needed.
+  Hide the icons you rarely need, group the rest, and put a little movie behind them. No permissions needed.
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
   <a href="https://github.com/firmnardians/gembil/issues">Report a bug</a>
 </p>
 
-![A tidy menu bar with a purple to blue gradient, above two Gembil settings windows](docs/images/hero.png)
+![A tidy menu bar with a snowy village behind it, above two Gembil settings windows](docs/images/hero.png)
 
 > [!NOTE]
 > Gembil is not notarized by Apple yet, so macOS blocks it the first time you open it.
@@ -53,6 +53,30 @@ Gembil is a hamster that lives in your menu bar and keeps your icons in its chee
 
 Right-click the hamster to switch modes, open the settings or quit.
 
+## Themes that tell a story
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/story.png">
+    <img src="docs/images/story.webp" alt="Six moving menu bars: a snowy village, a reef, a forest, a street with lanterns, space, and a city inside a computer" width="830">
+  </picture>
+</p>
+
+Every theme is a chapter of one film. Choose a single chapter, or turn on **Play as a movie** to see them one after another in about four minutes.
+
+| Theme | What happens |
+| --- | --- |
+| **Winter** | Santa flies too low, and the golden star falls off the Christmas tree. Gembil runs after it. |
+| **Ocean** | An octopus finds the star first. A submarine and a hungry whale get involved. |
+| **Forest** | A fox runs off with the star, three birds take it from the fox, and Gembil borrows a deer. |
+| **Fight Night** | A ninja steals the star, and a chase over the roofs ends with fireworks. |
+| **Space** | A flying saucer collects the star, and a cow. |
+| **Night Shift** | The star powers a city inside a computer, until a bug bites it. To be continued… |
+
+- **Your text stays readable.** Themes have a dark version for white menu bar text and a light one for black text.
+- **They know about the notch.** Nothing important stands still behind the camera of a MacBook.
+- **They rest when your Mac needs it.** Themes stand still in Low Power Mode and with Reduce Motion, or whenever you turn off **Move**.
+
 ## Features
 
 - **Compact.** Only the icons you choose stay visible. The others are one click away.
@@ -61,7 +85,7 @@ Right-click the hamster to switch modes, open the settings or quit.
 - **Keyboard shortcuts.** One to show hidden icons and one for each mode. They work in every app.
 - **Hides again by itself.** After 5, 8, 15 or 30 seconds, or only when you click. It waits while you use a menu.
 - **Separators.** Group icons with a line, a dot, a space or your own label.
-- **Color.** Put one color or a gradient behind the menu bar, as strong as you like.
+- **Background.** Put a moving theme, one color or a gradient behind the menu bar, as strong as you like.
 - **Open at login.** Your menu bar is tidy as soon as you start your Mac.
 - **Updates itself.** A red dot on the hamster means that a new version is ready. It installs only when you click.
 
@@ -72,8 +96,8 @@ Right-click the hamster to switch modes, open the settings or quit.
 | ![The Modes page with three modes and the apps that stay visible](docs/images/modes.png) | ![The Separators page with a label, a line, a space and a dot](docs/images/separators.png) |
 
 <p align="center">
-  <img src="docs/images/color.png" alt="The Color page with a gradient from purple to blue" width="560"><br>
-  A color or gradient behind the menu bar, here in dark mode
+  <img src="docs/images/background.png" alt="The Background page with six themes to choose from" width="560"><br>
+  Six themes, a color or a gradient behind the menu bar, here in dark mode
 </p>
 
 ## Install
@@ -108,6 +132,7 @@ Prefer to build it yourself? See [Build from source](#build-from-source).
 - **A macOS update can stop the hiding.** Gembil uses an internal macOS feature that Apple does not document. The macOS 27.4 beta is reported to block it. If macOS refuses, all icons stay visible, Gembil tells you, and the other features keep working.
 - **Apps outside the Applications folder are always hidden** while the menu bar is compact. macOS decides this.
 - **macOS hides some of its own icons too,** such as Focus and Now Playing, and the clock may not respond to clicks while the menu bar is compact.
+- **Moving themes need some power.** On a MacBook with an M2 chip, macOS used about a tenth of one processor core to draw them. Turn off **Move** to avoid this.
 - **Not in the App Store.** Apps that use internal features are not allowed there.
 
 ## Your data
@@ -147,9 +172,9 @@ Open Gembil from **Applications** again. If it is already running, its settings 
 </details>
 
 <details>
-<summary><strong>The menu bar text is hard to read with a color</strong></summary>
+<summary><strong>The menu bar text is hard to read</strong></summary>
 
-macOS picks black or white text from your wallpaper, not from the color. Lower the **Strength** in **Settings → Color**, or choose a color closer to your wallpaper.
+macOS picks black or white text from your wallpaper. Themes adapt to it, and read best with **Strength** at its highest. A color does not adapt: lower its **Strength** in **Settings → Background**, or choose a color closer to your wallpaper.
 </details>
 
 <details>
@@ -176,6 +201,7 @@ open /Applications/Gembil.app
 | `./scripts/build-app.sh` | Builds `build/Gembil.app` |
 | `./scripts/package.sh` | Builds `build/Gembil.dmg` |
 | `./design/screenshots.sh` | Renders the images in this README from the real app |
+| `./design/story.sh` | Records the themes from the real app |
 | `./design/export.sh` | Redraws the mascot and the app icon |
 
 | Folder | Contents |
@@ -183,6 +209,7 @@ open /Applications/Gembil.app
 | `Sources/GembilCore` | Settings, modes and which icons stay visible |
 | `Sources/MenuBarPrivate` | The call to the internal macOS feature that hides icons |
 | `Sources/Gembil` | The app: menu bar, settings, shortcuts and updates |
+| `Sources/Gembil/Scenery` | The themes: drawings, characters and their story |
 | `Tests/GembilTests` | Logic and interface tests |
 
 ## Contributing
@@ -197,6 +224,6 @@ The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 How to call the internal macOS feature was learned from [Hidden Bar](https://github.com/consolelabs/hidden), and updates are installed by [Sparkle](https://sparkle-project.org). Both have [their own licenses](THIRD-PARTY-LICENSES.txt).
 
-The Gembil name, mascot and app icon are **not** covered by that license. All rights to them are reserved. This includes the images in `Resources/Mascot` and `docs/images`, `Resources/AppIcon.icns`, and the mascot drawing in `design/mascot.py`.
+The Gembil name, mascot and app icon are **not** covered by that license. All rights to them are reserved. This includes the images in `Resources/Mascot` and `docs/images`, `Resources/AppIcon.icns`, and the mascot drawings in `design/mascot.py` and `Sources/Gembil/Scenery`.
 
 You may use them unchanged to build and run Gembil or to contribute to this project. If you publish your own version, please give it a different name, mascot and icon.
