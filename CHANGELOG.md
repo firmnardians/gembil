@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- With more than one display, choose which ones show the background
+
 ## 0.6.1
 
 - Fixed: the macOS controls for a screen recording and for music stayed hidden until Gembil quit. All icons now show during a recording or while sound plays, and hide again afterwards. Click the hamster to hide them anyway, or turn this off in the settings

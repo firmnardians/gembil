@@ -40,6 +40,32 @@ import Testing
         #expect(Mascot(isCompact: true, isRevealed: true) == .open)
     }
 
+    @Test func theBackgroundSkipsDisplaysThatAreOff() {
+        // Only screens with a menu bar get a window, and a Mac that runs tests may have none.
+        let screens = NSScreen.screens.filter { $0.frame.maxY > $0.visibleFrame.maxY }
+        let bar = BarColorWindows()
+        var color = BarColor()
+        color.isOn = true
+        color.opacity = 0.1
+        func places(without plain: Set<String>) -> Set<CGFloat> {
+            bar.update(color, Scenery(), plainDisplays: plain, hasDarkBar: true)
+            return Set(bar.windows.map(\.frame.minX))
+        }
+        #expect(places(without: []) == Set(screens.map(\.frame.minX)))
+        for screen in screens {
+            #expect(places(without: [screen.displayID]) == Set(screens.filter { $0 != screen }.map(\.frame.minX)))
+        }
+        #expect(places(without: Set(screens.map(\.displayID))).isEmpty)
+        #expect(places(without: ["a display that is not connected"]).count == screens.count)
+        color.isOn = false
+        #expect(places(without: []).isEmpty)
+    }
+
+    @Test func displaysOfTheSameModelGetANumber() {
+        let displays = [Display(id: "1", name: "Studio Display"), Display(id: "2", name: "Built-in"), Display(id: "3", name: "Studio Display")]
+        #expect(Display.named(displays).map(\.name) == ["Studio Display (1)", "Built-in", "Studio Display (2)"])
+    }
+
     @Test func activityIsNoticedOnlyWhenWanted() {
         let watch = ActivityWatch()
         watch.screen = { Activity.Screen(isWatched: true) }

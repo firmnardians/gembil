@@ -16,6 +16,8 @@ public struct Configuration: Codable, Equatable {
     public var separators: [Separator] = []
     public var color = BarColor()
     public var scenery = Scenery()
+    /// Displays without a color or scene. New displays get one.
+    public var plainDisplays: Set<String> = []
 
     public init(modes: [Mode] = [Mode(name: "Main")]) {
         self.modes = modes
@@ -38,6 +40,7 @@ public struct Configuration: Codable, Equatable {
         separators = read(.separators, separators)
         color = read(.color, color)
         scenery = read(.scenery, scenery)
+        plainDisplays = read(.plainDisplays, plainDisplays)
     }
 
     public var currentMode: Mode { modes.first { $0.id == currentModeID } ?? modes[0] }

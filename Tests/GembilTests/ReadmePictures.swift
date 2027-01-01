@@ -41,6 +41,7 @@ import Testing
                 }
                 return AppChoice(id: name, name: name, icon: icon, isMenuBarStyle: true, isOutsideApplications: false)
             }
+        model.displays = []
         var configuration = Configuration(modes: [Mode(name: "Everyday", visibleApps: ["Music", "Chat"])])
         configuration.isCompact = true
         configuration.toggleShortcut = Shortcut(keyCode: 46, modifiers: 6144, label: "⌃⌥M")

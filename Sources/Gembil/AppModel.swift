@@ -18,6 +18,7 @@ final class AppModel: ObservableObject {
     @Published var configuration: Configuration {
         didSet { if configuration != oldValue { save(); carryOut() } }
     }
+    @Published var displays = Display.connected
     @Published private(set) var refusedShortcuts: Set<ShortcutTarget> = []
     /// Whether macOS shows white text in the menu bar. Scenes have a dark and a light version.
     @Published var hasDarkBar = true { didSet { if hasDarkBar != oldValue { carryOut() } } }
@@ -59,11 +60,14 @@ final class AppModel: ObservableObject {
         isStarted = true
         save()
         newApps.start()
+        displayChanges = NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)
+            .sink { [weak self] _ in self?.displays = Display.connected }
         refusals = hider.$isRefused.dropFirst().sink { [weak self] in self?.lookForNewApps(isRefused: $0) }
         carryOut()
     }
     private var isStarted = false
     private var refusals: AnyCancellable?
+    private var displayChanges: AnyCancellable?
 
     private func save() {
         if let data = try? JSONEncoder().encode(configuration) { defaults.set(data, forKey: "configuration") }
@@ -73,7 +77,7 @@ final class AppModel: ObservableObject {
         guard isStarted else { return }
         hider.update(configuration)
         separators.update(configuration.separators)
-        barColor.update(configuration.color, configuration.scenery, hasDarkBar: hasDarkBar)
+        barColor.update(configuration.color, configuration.scenery, plainDisplays: configuration.plainDisplays, hasDarkBar: hasDarkBar)
         registerShortcuts()
         lookForNewApps(isRefused: hider.isRefused)
     }

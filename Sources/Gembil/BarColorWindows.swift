@@ -1,12 +1,13 @@
 import AppKit
 import GembilCore
 
-/// Puts a color or a scene behind the menu bar, with one window per display. It never takes clicks.
+/// Puts a color or a scene behind the menu bar, with one window per display that the user did not turn off. It never takes clicks.
 @MainActor
 final class BarColorWindows {
-    private var windows: [NSPanel] = []
+    private(set) var windows: [NSPanel] = []
     private var color = BarColor()
     private var scenery = Scenery()
+    private var plainDisplays: Set<String> = []
     private var hasDarkBar = true
     private var isMoving = false
     /// How far the movie is, so that it goes on from there when the windows have to be made again.
@@ -30,13 +31,13 @@ final class BarColorWindows {
     /// Scenes stand still when the user turned movement off or macOS saves power.
     private var mayMove: Bool { scenery.isMoving && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && !ProcessInfo.processInfo.isLowPowerModeEnabled }
 
-    func update(_ color: BarColor, _ scenery: Scenery, hasDarkBar: Bool) {
-        guard color != self.color || scenery != self.scenery || hasDarkBar != self.hasDarkBar else { return }
+    func update(_ color: BarColor, _ scenery: Scenery, plainDisplays: Set<String>, hasDarkBar: Bool) {
+        guard color != self.color || scenery != self.scenery || plainDisplays != self.plainDisplays || hasDarkBar != self.hasDarkBar else { return }
         var faded = self.scenery
         faded.opacity = scenery.opacity
-        let isOnlyFaded = color == self.color && scenery == faded && hasDarkBar == self.hasDarkBar
+        let isOnlyFaded = color == self.color && scenery == faded && plainDisplays == self.plainDisplays && hasDarkBar == self.hasDarkBar
         if scenery.theme != self.scenery.theme || scenery.isMovie != self.scenery.isMovie || color.isOn != self.color.isOn { chapter = nil }
-        (self.color, self.scenery, self.hasDarkBar) = (color, scenery, hasDarkBar)
+        (self.color, self.scenery, self.plainDisplays, self.hasDarkBar) = (color, scenery, plainDisplays, hasDarkBar)
         if isOnlyFaded, scenery.theme != nil {
             // Building the scene again would restart its story.
             windows.forEach { $0.alphaValue = scenery.opacity }
@@ -50,7 +51,7 @@ final class BarColorWindows {
         windows = []
         guard color.isOn else { return }
         isMoving = mayMove
-        windows = NSScreen.screens.compactMap { screen in
+        windows = NSScreen.screens.filter { !plainDisplays.contains($0.displayID) }.compactMap { screen in
             let height = screen.frame.maxY - screen.visibleFrame.maxY
             guard height > 0 else { return nil } // the menu bar hides itself on this display
             let frame = NSRect(x: screen.frame.minX, y: screen.frame.maxY - height, width: screen.frame.width, height: height)

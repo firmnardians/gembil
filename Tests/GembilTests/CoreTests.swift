@@ -31,6 +31,7 @@ private let running = [
     configuration.separators = [Separator(kind: .label, text: "Work")]
     configuration.color.isOn = true
     configuration.scenery.theme = .ocean
+    configuration.plainDisplays = ["a display"]
     let copy = try JSONDecoder().decode(Configuration.self, from: JSONEncoder().encode(configuration))
     #expect(copy == configuration)
 }

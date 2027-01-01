@@ -219,6 +219,8 @@ struct BackgroundPage: View {
     @ObservedObject var model: AppModel
     private var color: BarColor { model.configuration.color }
     private var scenery: Scenery { model.configuration.scenery }
+    /// With one display there is nothing to choose, unless it was turned off while there were more.
+    private var hasDisplayChoice: Bool { model.displays.count > 1 || model.displays.contains { model.configuration.plainDisplays.contains($0.id) } }
 
     private enum Style { case color, gradient, theme }
     private var style: Binding<Style> {
@@ -241,6 +243,18 @@ struct BackgroundPage: View {
                     Text("Theme").tag(Style.theme)
                 }
                 .pickerStyle(.segmented)
+                .disabled(!color.isOn)
+            }
+            if hasDisplayChoice {
+                Section("Show on") {
+                    ForEach(model.displays) { display in
+                        Toggle(display.name, isOn: Binding(
+                            get: { !model.configuration.plainDisplays.contains(display.id) },
+                            set: { isOn in
+                                if isOn { model.configuration.plainDisplays.remove(display.id) } else { model.configuration.plainDisplays.insert(display.id) }
+                            }))
+                    }
+                }
                 .disabled(!color.isOn)
             }
             Group {

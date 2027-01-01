@@ -86,7 +86,7 @@ Every theme is a chapter of one film. Choose a single chapter, or turn on **Play
 - **Hides again by itself.** After 5, 8, 15 or 30 seconds, or only when you click. It waits while you use a menu.
 - **Notices new apps.** A blue dot on the hamster means that a newly installed app may have a hidden icon. Click the hamster to keep it visible or hidden.
 - **Separators.** Group icons with a line, a dot, a space or your own label.
-- **Background.** Put a moving theme, one color or a gradient behind the menu bar, as strong as you like.
+- **Background.** Put a moving theme, one color or a gradient behind the menu bar, as strong as you like. With more than one display, choose which ones show it.
 - **Open at login.** Your menu bar is tidy as soon as you start your Mac.
 - **Updates itself.** A red dot on the hamster means that a new version is ready. It installs only when you click.
 
