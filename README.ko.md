@@ -23,7 +23,7 @@
 
 <p align="center">
   <a href="https://github.com/molabi-lab/gembil/releases/latest/download/Gembil.dmg"><img src="docs/images/download.png" alt="Mac용 다운로드" width="260"></a>
-  <br><a href="https://gembil.vercel.app"><strong>Gembil 웹사이트 보기</strong></a>(영어)
+  <br><a href="https://molabi-lab.pages.dev/apps/gembil/"><strong>Gembil 웹사이트 보기</strong></a>(영어)
 </p>
 
 <p align="center">
