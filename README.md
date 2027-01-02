@@ -222,10 +222,10 @@ If Gembil helps you, a star on this repository helps other people find it. From 
 
 ## License
 
-The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for noncommercial purposes, such as personal use. Selling it or any other commercial use needs permission first: [open an issue](https://github.com/molabi-lab/gembil/issues) to ask.
+Gembil is made and owned by [Molabi Lab](https://github.com/molabi-lab). The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for noncommercial purposes, such as personal use. Selling it or any other commercial use needs permission first: [open an issue](https://github.com/molabi-lab/gembil/issues) to ask.
 
 How to call the internal macOS feature was learned from [Hidden Bar](https://github.com/consolelabs/hidden), and updates are installed by [Sparkle](https://sparkle-project.org). Both have [their own licenses](THIRD-PARTY-LICENSES.txt).
 
-The Gembil name, mascot and app icon are **not** covered by that license. All rights to them are reserved. This includes the images in `Resources/Mascot` and `docs/images`, `Resources/AppIcon.icns`, and the mascot drawings in `design/mascot.py` and `Sources/Gembil/Scenery`.
+The Gembil name, mascot and app icon are **not** covered by that license. Molabi Lab reserves all rights to them. This includes the images in `Resources/Mascot` and `docs/images`, `Resources/AppIcon.icns`, and the mascot drawings in `design/mascot.py` and `Sources/Gembil/Scenery`.
 
 You may use them unchanged to build and run Gembil or to contribute to this project. If you publish your own version, please give it a different name, mascot and icon.

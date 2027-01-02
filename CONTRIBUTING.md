@@ -21,4 +21,4 @@ A fork needs its own key and `SUFeedURL`.
 
 ## License
 
-By contributing, you agree that your code is published under the [PolyForm Noncommercial License 1.0.0](LICENSE), and that the owner of this repository may also offer it under other terms, including commercial ones.
+By contributing, you agree that your code is published under the [PolyForm Noncommercial License 1.0.0](LICENSE), and that Molabi Lab, the owner of this repository, may also offer it under other terms, including commercial ones.
