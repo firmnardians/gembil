@@ -18,6 +18,6 @@ ffmpeg -loglevel error "${inputs[@]}" -filter_complex "$filter${rows}vstack=inpu
 img2webp -loop 0 -lossy -q 72 -m 5 -d 100 "$tmp"/frames/*.png -o docs/images/story.webp >/dev/null
 # For people who prefer less motion.
 cp "$tmp/frames/021.png" docs/images/story.png
-# The website has its own repository, in the folder next to this one.
-site=../gembil-website/public
+# The Molabi Lab website has its own repository, two folders up from this one.
+site=../../website/public/apps/gembil
 if [ -d "$site" ]; then mkdir -p "$site/themes"; cp "$tmp"/*.mp4 "$site/themes/"; fi

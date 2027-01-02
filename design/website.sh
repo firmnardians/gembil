@@ -1,10 +1,10 @@
 #!/bin/bash
-# Rebuilds the pictures of the website, which has its own repository in ../gembil-website. The themes come from story.sh. Needs cwebp (brew install webp).
+# Rebuilds Gembil's pictures in the Molabi Lab website, which has its own repository in ../../website. The themes come from story.sh. Needs cwebp (brew install webp).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-out=../gembil-website/public
-[ -d "$out" ] || { echo "The website repository is not in ../gembil-website" >&2; exit 1; }
+out=../../website/public/apps/gembil
+[ -d "$out" ] || { echo "The website repository is not in ../../website" >&2; exit 1; }
 README_DIR="$tmp" swift test --filter ReadmePictures
 python3 design/mascot.py "$tmp"
 swiftc -O design/render.swift -o "$tmp/render"
