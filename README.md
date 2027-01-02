@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/firmnardians/gembil/releases/latest/download/Gembil.dmg"><img src="docs/images/download.png" alt="Download for Mac" width="260"></a>
+  <a href="https://github.com/molabi-lab/gembil/releases/latest/download/Gembil.dmg"><img src="docs/images/download.png" alt="Download for Mac" width="260"></a>
   <br><a href="https://gembil.vercel.app"><strong>Visit the Gembil website</strong></a>
 </p>
 
@@ -21,11 +21,11 @@
 <p align="center">
   <a href="#install">Install</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/gembil/releases">All releases</a>
+  <a href="https://github.com/molabi-lab/gembil/releases">All releases</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">Changelog</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/firmnardians/gembil/issues">Report a bug</a>
+  <a href="https://github.com/molabi-lab/gembil/issues">Report a bug</a>
 </p>
 
 ![A tidy menu bar with a snowy village behind it, above two Gembil settings windows](docs/images/hero.png)
@@ -103,7 +103,7 @@ Every theme is a chapter of one film. Choose a single chapter, or turn on **Play
 
 ## Install
 
-1. [Download Gembil.dmg](https://github.com/firmnardians/gembil/releases/latest/download/Gembil.dmg).
+1. [Download Gembil.dmg](https://github.com/molabi-lab/gembil/releases/latest/download/Gembil.dmg).
 2. Open it and drag Gembil to **Applications**. This matters: from any other folder, macOS hides Gembil's own icon.
 3. Open Gembil from Applications.
 
@@ -115,7 +115,7 @@ Apple only checks apps from paid developer accounts, and Gembil does not have on
 2. Open **System Settings → Privacy & Security** and scroll down to the message about Gembil.
 3. Click **Open Anyway** and confirm.
 
-You only need this for a version you download yourself, not for updates that Gembil installs. Download Gembil only from this page. To check your download, compare its SHA-256 with the `Gembil.dmg.sha256` file in the [release](https://github.com/firmnardians/gembil/releases/latest):
+You only need this for a version you download yourself, not for updates that Gembil installs. Download Gembil only from this page. To check your download, compare its SHA-256 with the `Gembil.dmg.sha256` file in the [release](https://github.com/molabi-lab/gembil/releases/latest):
 
 ```bash
 shasum -a 256 ~/Downloads/Gembil.dmg
@@ -190,7 +190,7 @@ Yes. Install it once in **Applications**. Every account has its own settings.
 You need macOS 27 and Apple's Command Line Tools with Swift 6 (`xcode-select --install`). Xcode is not required.
 
 ```bash
-git clone https://github.com/firmnardians/gembil.git
+git clone https://github.com/molabi-lab/gembil.git
 cd gembil
 ./scripts/build-app.sh
 cp -R build/Gembil.app /Applications/
@@ -216,13 +216,13 @@ open /Applications/Gembil.app
 
 ## Contributing
 
-Bug reports and ideas are welcome. If icons stop hiding after a macOS update, please [open an issue](https://github.com/firmnardians/gembil/issues) with your macOS version. Start with [CONTRIBUTING.md](CONTRIBUTING.md). For security problems, follow [SECURITY.md](SECURITY.md).
+Bug reports and ideas are welcome. If icons stop hiding after a macOS update, please [open an issue](https://github.com/molabi-lab/gembil/issues) with your macOS version. Start with [CONTRIBUTING.md](CONTRIBUTING.md). For security problems, follow [SECURITY.md](SECURITY.md).
 
-If Gembil helps you, a star on this repository helps other people find it. From the same maker: [Bonbil](https://github.com/firmnardians/bonbil), a cute subscription reminder for the menu bar.
+If Gembil helps you, a star on this repository helps other people find it. From the same maker: [Bonbil](https://github.com/molabi-lab/bonbil), a cute subscription reminder for the menu bar.
 
 ## License
 
-The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for noncommercial purposes, such as personal use. Selling it or any other commercial use needs permission first: [open an issue](https://github.com/firmnardians/gembil/issues) to ask.
+The code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You may use, change and share it for noncommercial purposes, such as personal use. Selling it or any other commercial use needs permission first: [open an issue](https://github.com/molabi-lab/gembil/issues) to ask.
 
 How to call the internal macOS feature was learned from [Hidden Bar](https://github.com/consolelabs/hidden), and updates are installed by [Sparkle](https://sparkle-project.org). Both have [their own licenses](THIRD-PARTY-LICENSES.txt).
 

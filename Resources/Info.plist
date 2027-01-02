@@ -13,7 +13,7 @@
 	<key>LSUIElement</key><true/>
 	<key>SUEnableAutomaticChecks</key><true/>
 	<key>SUPublicEDKey</key><string>6s6WMRlfKURIZ9UKZ0cAaUD+dIxC9ssMPEPqvUUDZtM=</string>
-	<key>SUFeedURL</key><string>https://github.com/firmnardians/gembil/releases/latest/download/appcast.xml</string>
+	<key>SUFeedURL</key><string>https://github.com/molabi-lab/gembil/releases/latest/download/appcast.xml</string>
 	<key>SURequireFeedBundleIdentifier</key><true/>
 	<key>SURequireSignedFeed</key><true/>
 	<key>SUScheduledCheckInterval</key><integer>86400</integer>
