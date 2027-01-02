@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+
+- The About page has a new button, Buy Us a Coffee. It opens our Ko-fi page in your browser. Gembil stays free
+- Gembil has moved to a new home on GitHub, Molabi Lab. Updates keep working as before
+
 ## 0.7.0
 
 - With more than one display, choose which ones show the background

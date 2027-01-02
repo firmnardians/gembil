@@ -1,15 +1,19 @@
 import SwiftUI
 
-/// The version and its updates.
+/// The version, a way to support Gembil, and the updates.
 struct AboutPage: View {
     @ObservedObject var updates: Updates
     var showWelcome: () -> Void = {}
+    private static let coffee = URL(string: "https://ko-fi.com/molabilab")!
 
     var body: some View {
         Form {
             Section {
                 LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "Development")
                 LabeledContent("How Gembil works") { Button("Show Welcome", action: showWelcome) }
+                LabeledContent("Gembil is free. Do you like it?") {
+                    Button("Buy Us a Coffee", systemImage: "cup.and.saucer.fill") { NSWorkspace.shared.open(Self.coffee) }
+                }
             } header: {
                 VStack(spacing: 4) {
                     Image(nsImage: Mascot.full.image).accessibilityHidden(true)

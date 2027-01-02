@@ -7,7 +7,7 @@
 	<key>CFBundleIdentifier</key><string>app.gembil.mac</string>
 	<key>CFBundleName</key><string>Gembil</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>0.7.0</string>
+	<key>CFBundleShortVersionString</key><string>0.7.1</string>
 	<key>CFBundleVersion</key><string>1</string>
 	<key>LSMinimumSystemVersion</key><string>27.0</string>
 	<key>LSUIElement</key><true/>
