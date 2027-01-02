@@ -2,6 +2,8 @@
 
 You need macOS 27 and the Command Line Tools with Swift 6 (`xcode-select --install`). Run `swift test` before you send a change. Write interface text, code comments, names and commit messages in English.
 
+`README.md` is the main version. If you change it, update the translations too (`README.id.md`, `README.ja.md`, `README.ko.md`, `README.zh-CN.md`), or say in the pull request that they still need it.
+
 ## Releasing (maintainers)
 
 1. Set the version in `Resources/Info.plist` and describe it in `CHANGELOG.md`.

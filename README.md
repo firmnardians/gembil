@@ -10,6 +10,18 @@
 </p>
 
 <p align="center">
+  <strong>English</strong>
+  &nbsp;·&nbsp;
+  <a href="README.id.md">Bahasa Indonesia</a>
+  &nbsp;·&nbsp;
+  <a href="README.ja.md">日本語</a>
+  &nbsp;·&nbsp;
+  <a href="README.ko.md">한국어</a>
+  &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/molabi-lab/gembil/releases/latest/download/Gembil.dmg"><img src="docs/images/download.png" alt="Download for Mac" width="260"></a>
   <br><a href="https://gembil.vercel.app"><strong>Visit the Gembil website</strong></a>
 </p>
