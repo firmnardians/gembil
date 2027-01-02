@@ -230,7 +230,7 @@ open /Applications/Gembil.app
 
 Bug reports and ideas are welcome. If icons stop hiding after a macOS update, please [open an issue](https://github.com/molabi-lab/gembil/issues) with your macOS version. Start with [CONTRIBUTING.md](CONTRIBUTING.md). For security problems, follow [SECURITY.md](SECURITY.md).
 
-If Gembil helps you, a star on this repository helps other people find it. From the same maker: [Bonbil](https://github.com/molabi-lab/bonbil), a cute subscription reminder for the menu bar.
+If Gembil helps you, a star on this repository helps other people find it. You can also buy us a coffee on [Ko-fi](https://ko-fi.com/molabilab) or [Saweria](https://saweria.co/molabilab). From the same maker: [Bonbil](https://github.com/molabi-lab/bonbil), a cute subscription reminder, [Kumit](https://github.com/molabi-lab/kumit), which shows what your AI changed, and [Busil](https://github.com/molabi-lab/busil), a bar of soap that helps you clean a full Mac.
 
 ## License
 

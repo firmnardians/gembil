@@ -240,7 +240,7 @@ open /Applications/Gembil.app
 
 欢迎报告问题、提出想法和改进翻译。本页面的中文尚未经过母语者审校，如果发现不自然的地方，请告诉我们。如果 macOS 更新后图标不再隐藏，请[提交 issue](https://github.com/molabi-lab/gembil/issues) 并注明你的 macOS 版本。请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)（英文）。安全问题请按照 [SECURITY.md](SECURITY.md) 中的说明报告。
 
-如果 Gembil 帮到了你，欢迎点亮 Star，让更多人发现它。同一作者的作品还有 [Bonbil](https://github.com/molabi-lab/bonbil/blob/main/README.zh-CN.md)，一个住在菜单栏里的可爱订阅提醒助手。
+如果 Gembil 帮到了你，欢迎点亮 Star，让更多人发现它。你也可以通过 [Ko-fi](https://ko-fi.com/molabilab) 或 [Saweria](https://saweria.co/molabilab) 请我们喝杯咖啡。同一作者的其他应用：可爱的订阅提醒助手 [Bonbil](https://github.com/molabi-lab/bonbil/blob/main/README.zh-CN.md)、让你看清 AI 改了什么的 [Kumit](https://github.com/molabi-lab/kumit/blob/main/README.zh-CN.md)，以及帮你清理快满的 Mac 的肥皂 [Busil](https://github.com/molabi-lab/busil/blob/main/README.zh-CN.md)。
 
 ## 许可证
 

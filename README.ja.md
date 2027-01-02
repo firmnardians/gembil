@@ -240,7 +240,7 @@ open /Applications/Gembil.app
 
 バグ報告、アイデア、翻訳の修正を歓迎します。このページの日本語はまだネイティブの確認を受けていないので、おかしな表現があればぜひ教えてください。macOSのアップデート後にアイコンが隠れなくなった場合は、macOSのバージョンを添えて[Issue](https://github.com/molabi-lab/gembil/issues)でお知らせください。まずは[CONTRIBUTING.md](CONTRIBUTING.md)（英語）をご覧ください。セキュリティの問題は[SECURITY.md](SECURITY.md)の手順で報告してください。
 
-Gembilが役に立ったら、スターを付けていただけるとうれしいです。同じ作者のアプリに、メニューバーに住むかわいいサブスクリマインダー、[Bonbil](https://github.com/molabi-lab/bonbil/blob/main/README.ja.md)もあります。
+Gembilが役に立ったら、スターを付けていただけるとうれしいです。[Ko-fi](https://ko-fi.com/molabilab)や[Saweria](https://saweria.co/molabilab)でコーヒーをごちそうしていただくこともできます。同じ作者のアプリに、かわいいサブスクリマインダーの[Bonbil](https://github.com/molabi-lab/bonbil/blob/main/README.ja.md)、AIが何を変えたかを見せてくれる[Kumit](https://github.com/molabi-lab/kumit/blob/main/README.ja.md)、いっぱいになったMacをきれいにする石けんの[Busil](https://github.com/molabi-lab/busil/blob/main/README.ja.md)があります。
 
 ## ライセンス
 

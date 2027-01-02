@@ -240,7 +240,7 @@ open /Applications/Gembil.app
 
 버그 신고, 아이디어, 번역 수정을 환영해요. 이 페이지의 한국어는 아직 원어민의 검토를 받지 않았으니 어색한 표현이 있으면 알려 주세요. macOS를 업데이트한 뒤 아이콘이 숨겨지지 않으면 macOS 버전을 적어 [이슈를 열어](https://github.com/molabi-lab/gembil/issues) 주세요. 먼저 [CONTRIBUTING.md](CONTRIBUTING.md)(영어)를 읽어 주세요. 보안 문제는 [SECURITY.md](SECURITY.md)의 안내를 따라 주세요.
 
-Gembil이 도움이 되었다면 스타를 눌러 주세요. 다른 사람들이 Gembil을 찾는 데 도움이 돼요. 같은 곳에서 만든 메뉴 막대 속 귀여운 구독 알리미 [Bonbil](https://github.com/molabi-lab/bonbil/blob/main/README.ko.md)도 있어요.
+Gembil이 도움이 되었다면 스타를 눌러 주세요. 다른 사람들이 Gembil을 찾는 데 도움이 돼요. [Ko-fi](https://ko-fi.com/molabilab)나 [Saweria](https://saweria.co/molabilab)에서 커피 한 잔을 사 주셔도 좋아요. 같은 곳에서 만든 앱으로 귀여운 구독 알리미 [Bonbil](https://github.com/molabi-lab/bonbil/blob/main/README.ko.md), AI가 무엇을 바꿨는지 보여 주는 [Kumit](https://github.com/molabi-lab/kumit/blob/main/README.ko.md), 가득 찬 Mac을 청소해 주는 비누 [Busil](https://github.com/molabi-lab/busil/blob/main/README.ko.md)도 있어요.
 
 ## 라이선스
 

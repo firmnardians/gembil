@@ -240,7 +240,7 @@ open /Applications/Gembil.app
 
 Laporan bug, ide, dan perbaikan terjemahan sangat diterima. Kalau ikon berhenti tersembunyi setelah macOS diperbarui, [buat issue](https://github.com/molabi-lab/gembil/issues) dan sebutkan versi macOS-mu. Mulai dari [CONTRIBUTING.md](CONTRIBUTING.md) (bahasa Inggris). Untuk masalah keamanan, ikuti [SECURITY.md](SECURITY.md).
 
-Kalau Gembil membantumu, beri bintang di repo ini supaya lebih mudah ditemukan orang lain. Dari pembuat yang sama: [Bonbil](https://github.com/molabi-lab/bonbil/blob/main/README.id.md), pengingat langganan yang lucu di menu bar.
+Kalau Gembil membantumu, beri bintang di repo ini supaya lebih mudah ditemukan orang lain. Kamu juga bisa mentraktir kami kopi lewat [Ko-fi](https://ko-fi.com/molabilab) atau [Saweria](https://saweria.co/molabilab). Dari pembuat yang sama: [Bonbil](https://github.com/molabi-lab/bonbil/blob/main/README.id.md), pengingat langganan yang lucu, [Kumit](https://github.com/molabi-lab/kumit/blob/main/README.id.md), yang menunjukkan apa yang diubah AI-mu, dan [Busil](https://github.com/molabi-lab/busil/blob/main/README.id.md), sabun batang yang membantu membersihkan Mac yang penuh.
 
 ## Lisensi
 
